@@ -192,6 +192,12 @@ export const googleLogin = async (req, res) => {
     generateTokenAndSetCookie(user._id, res)
     return res.status(200).json(publicUser(user))
   } catch (error) {
+    if (error.code === "firebase-admin/invalid-credentials") {
+      console.error(`Firebase Admin credentials are invalid: ${error.message}`)
+      return res.status(503).json({
+        error: "Google sign-in is not configured on the server. Set GOOGLE_APPLICATION_CREDENTIALS to a valid Firebase service-account JSON file.",
+      })
+    }
     if (error.code === 11000) {
       return res.status(409).json({ error: "An account with this Google email already exists" })
     }
