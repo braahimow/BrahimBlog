@@ -24,8 +24,12 @@ GOOGLE_APPLICATION_CREDENTIALS=C:/secure/path/firebase-service-account.json
 FIREBASE_PROJECT_ID=your-project-id
 ```
 
-The backend also supports `FIREBASE_SERVICE_ACCOUNT_KEY_FORADMIN` when it contains valid service-account JSON, but the file-path method is preferred. Do not commit the JSON key or paste it into source files.
+The backend also supports `FIREBASE_SERVICE_ACCOUNT_KEY_FORADMIN` when it contains valid service-account JSON, but the file-path method is preferred. If this variable is set, its value must be the full JSON object, not a path or a partial/escaped key. Do not commit the JSON key or paste it into source files.
 
 If Firebase reports `auth/configuration-not-found`, verify that Authentication is initialized for this project and Google is enabled under Authentication → Sign-in method. The API key and auth domain must come from the same Firebase Web app/project.
+
+If Google sign-in reports `auth/network-request-failed`, check that the browser has internet access and that a VPN, firewall, or browser extension is not blocking Firebase Authentication requests. Also verify the Firebase Web app settings and API key restrictions in Google Cloud Console.
+
+The frontend proxies `/api` requests to `http://localhost:3000`. Start the backend with `npm run dev` from the repository root; the backend must also be able to connect to MongoDB before it starts listening.
 
 Restart the frontend and backend after adding these settings. Google sign-in accepts verified Google email addresses. New Google users are created as enabled `user` accounts; existing accounts with a matching verified email are linked without changing their role or enabled status. Disabled accounts are rejected by the backend.
