@@ -3,6 +3,7 @@ import { useDispatch } from "react-redux"
 import { useNavigate } from "react-router-dom"
 import { FcGoogle } from "react-icons/fc"
 import { setAuthError, setAuthStatus, setUser } from "../redux/UserSlice"
+import { readAuthResponse } from "../utils/authResponse"
 
 const GoogleAuthButton = () => {
   const dispatch = useDispatch()
@@ -24,11 +25,10 @@ const GoogleAuthButton = () => {
         credentials: "include",
         body: JSON.stringify({ idToken }),
       })
-      const result = await response.json()
-
-      if (!response.ok) {
-        throw new Error(result.error || "Unable to sign in with Google.")
-      }
+      const result = await readAuthResponse(
+        response,
+        "Unable to sign in with Google.",
+      )
 
       dispatch(setUser(result))
       navigate("/dashboard")
@@ -42,6 +42,7 @@ const GoogleAuthButton = () => {
         "auth/operation-not-allowed": "Google sign-in is disabled for this Firebase project. Enable Google under Authentication > Sign-in method.",
         "auth/unauthorized-domain": "This website domain is not authorized for Firebase Authentication. Add it under Authentication > Settings > Authorized domains.",
         "auth/invalid-api-key": "The Firebase API key is invalid. Copy the Web API key from the correct Firebase project into VITE_FIREBASE_API_KEY.",
+        "auth/network-request-failed": "Firebase could not reach its authentication service. Check your internet connection, VPN or firewall settings, then try again.",
       }
       const message = firebaseMessages[requestError.code]
         || (requestError instanceof TypeError

@@ -2,6 +2,7 @@ import { useState } from "react"
 import { useDispatch } from "react-redux"
 import { Link, useNavigate } from "react-router-dom"
 import GoogleAuthButton from "../components/GoogleAuthButton"
+import { readAuthResponse } from "../utils/authResponse"
 import {
   clearAuthError,
   setAuthError,
@@ -54,11 +55,10 @@ const SignUp = () => {
           password: form.password,
         }),
       })
-      const result = await response.json()
-
-      if (!response.ok) {
-        throw new Error(result.error || "Unable to create your account.")
-      }
+      const result = await readAuthResponse(
+        response,
+        "Unable to create your account.",
+      )
 
       dispatch(setUser(result))
       navigate("/dashboard")
