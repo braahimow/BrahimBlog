@@ -169,7 +169,7 @@ const BlogPost = () => {
           </h1>
           <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3 border-b border-[#d9e2dc] pb-6 text-sm text-slate-500">
             <span className="font-semibold text-[#183f3b]">
-              {author?.fullName || author?.username || "Bilaas Kubaro Writer"}
+              {author?.fullName || author?.username || "Maalmo Writer"}
             </span>
             {author?.username && <span>@{author.username}</span>}
             <span className="inline-flex items-center gap-1.5">

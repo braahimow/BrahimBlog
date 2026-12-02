@@ -64,7 +64,7 @@ const Contact = () => {
     <main className="px-4 pb-20 pt-9 sm:px-6 sm:pt-14">
       <div className="mx-auto max-w-6xl">
         <header className="max-w-3xl border-b border-[#d9e2dc] pb-8 sm:pb-10">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#b35038]">Bilaas Kubaro · Contact</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#b35038]">Maalmo · Contact</p>
           <h1 className="mt-3 text-4xl font-semibold leading-tight tracking-tight text-[#183f3b] sm:text-5xl">
             Let&apos;s start a conversation.
           </h1>

@@ -67,7 +67,7 @@ const Home = () => {
       <div className="mx-auto max-w-6xl">
         <section className="flex flex-col justify-between gap-6 border-b border-[#d9e2dc] pb-8 sm:flex-row sm:items-end sm:pb-10">
           <div className="max-w-2xl">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#b35038]">Bilaas Kubaro · The blog</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#b35038]">Maalmo · The blog</p>
             <h1 className="mt-3 text-4xl font-semibold leading-tight tracking-tight text-[#183f3b] sm:text-5xl">
               Stories worth sharing.
             </h1>
@@ -127,7 +127,7 @@ const Home = () => {
                 </p>
                 <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-white/15 pt-5">
                   <span className="text-sm font-medium text-white/70">
-                    By {featuredPost.author?.fullName || featuredPost.author?.username || "Bilaas Kubaro"}
+                    By {featuredPost.author?.fullName || featuredPost.author?.username || "Maalmo"}
                   </span>
                   <Link
                     to={`/blogs/${featuredPost._id}`}
@@ -241,7 +241,7 @@ const Home = () => {
                         </p>
                         <div className="mt-auto flex items-center justify-between gap-3 pt-5">
                           <span className="truncate text-xs font-medium text-slate-500">
-                            {author?.fullName || author?.username || "Bilaas Kubaro"}
+                            {author?.fullName || author?.username || "Maalmo"}
                           </span>
                           <Link to={`/blogs/${post._id}`} className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-[#1d6b58] hover:text-[#123e43]">
                             Read <FiArrowRight aria-hidden="true" className="size-4 transition-transform group-hover:translate-x-0.5" />

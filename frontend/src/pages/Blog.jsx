@@ -79,7 +79,7 @@ const Blog = () => {
       <div className="mx-auto max-w-6xl">
         <section className="flex flex-col justify-between gap-6 border-b border-[#d9e2dc] pb-8 sm:flex-row sm:items-end sm:pb-10">
           <div className="max-w-2xl">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#b35038]">Bilaas Kubaro · Browse</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#b35038]">Maalmo · Browse</p>
             <h1 className="mt-3 text-4xl font-semibold leading-tight tracking-tight text-[#183f3b] sm:text-5xl">
               The story archive.
             </h1>
@@ -222,7 +222,7 @@ const Blog = () => {
                         </p>
                         <div className="mt-auto flex items-center justify-between gap-3 pt-5">
                           <span className="truncate text-xs font-medium text-slate-500">
-                            {author?.fullName || author?.username || "Bilaas Kubaro"}
+                            {author?.fullName || author?.username || "Maalmo"}
                           </span>
                           <Link to={`/blogs/${post._id}`} className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-[#1d6b58] hover:text-[#123e43]">
                             Read <FiArrowRight aria-hidden="true" className="size-4 transition-transform group-hover:translate-x-0.5" />

@@ -33,11 +33,12 @@ const Navbar = () => {
             className="group flex items-center"
             onClick={closeMenu}
           >
-            <img
-              src="/brand-logo.png"
-              alt="Bilaas Kubaro"
-              className="h-11 w-auto max-w-[190px] object-contain transition-transform group-hover:-rotate-1"
-            />
+            <span
+              className="text-xl font-extrabold tracking-[-0.04em] text-brand-primary transition-transform group-hover:-translate-y-0.5 sm:text-2xl"
+              aria-label="Maalmo"
+            >
+              Maal<span className="text-brand-secondary">mo</span>
+            </span>
           </Link>
 
           <div className="hidden items-center gap-1 md:flex">

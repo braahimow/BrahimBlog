@@ -28,12 +28,12 @@ const About = () => {
       <div className="mx-auto max-w-6xl">
         <section className="grid items-center gap-8 border-b border-[#d9e2dc] pb-10 md:grid-cols-[minmax(0,1fr)_minmax(320px,0.8fr)] md:gap-14 md:pb-14">
           <div className="max-w-2xl">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#b35038]">About Bilaas Kubaro</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#b35038]">About Maalmo</p>
             <h1 className="mt-3 text-4xl font-semibold leading-tight tracking-tight text-[#183f3b] sm:text-5xl">
               Every good story makes room for another.
             </h1>
             <p className="mt-5 text-base leading-7 text-slate-600">
-              Bilaas Kubaro is a place to share ideas, experiences, and the things you have learned along the way. We believe thoughtful writing can help people see a familiar subject from a new angle.
+              Maalmo is a place to share ideas, experiences, and the things you have learned along the way. We believe thoughtful writing can help people see a familiar subject from a new angle.
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
               <Link

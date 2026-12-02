@@ -7,11 +7,12 @@ const Footer = () => {
         <div className="grid gap-10 px-6 py-9 sm:px-9 md:grid-cols-[1.4fr_1fr_1fr] md:py-11">
           <div className="max-w-sm">
             <Link to="/" className="group inline-flex items-center">
-              <img
-                src="/brand-logo.png"
-                alt="Bilaas Kubaro"
-                className="h-12 w-auto max-w-[220px] object-contain transition-transform group-hover:-rotate-1"
-              />
+              <span
+                className="text-2xl font-extrabold tracking-[-0.04em] text-brand-primary transition-transform group-hover:-translate-y-0.5"
+                aria-label="Maalmo"
+              >
+                Maal<span className="text-brand-secondary">mo</span>
+              </span>
             </Link>
             <p className="mt-4 text-sm leading-6 text-slate-500">
               A welcoming space for stories, ideas, and the people who share
@@ -90,7 +91,7 @@ const Footer = () => {
         </div>
 
         <div className="flex flex-col gap-2 border-t border-slate-100 px-6 py-4 text-xs text-slate-400 sm:flex-row sm:items-center sm:justify-between sm:px-9">
-          <p>© {new Date().getFullYear()} Bilaas Kubaro. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} Maalmo. All rights reserved.</p>
           <p className="font-medium text-brand-secondary">Stories worth sharing.</p>
         </div>
       </div>
