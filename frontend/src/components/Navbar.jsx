@@ -30,38 +30,14 @@ const Navbar = () => {
         <div className="flex h-[4.5rem] items-center justify-between">
           <Link
             to="/"
-            className="group flex items-center gap-3"
+            className="group flex items-center"
             onClick={closeMenu}
           >
-            <span className="flex size-10 items-center justify-center rounded-xl bg-brand-primary text-white shadow-lg shadow-[0_10px_20px_-10px_rgba(8,98,136,0.5)] transition-transform group-hover:-rotate-3">
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                fill="none"
-                className="size-5"
-              >
-                <path
-                  d="M5 5.75A2.75 2.75 0 0 1 7.75 3H20v15H7.75A2.75 2.75 0 0 0 5 20.75v-15Z"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinejoin="round"
-                />
-                <path
-                  d="M5 17.5A2.5 2.5 0 0 1 7.5 15H20M9 7h7M9 10.5h7"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                />
-              </svg>
-            </span>
-            <span className="leading-tight">
-              <span className="block text-base font-bold tracking-tight text-brand-primary sm:text-lg">
-                Bilaas <span className="text-brand-secondary">Kubaro</span>
-              </span>
-              <span className="mt-1 block text-[10px] font-medium uppercase tracking-[0.2em] text-slate-400">
-                Stories worth sharing
-              </span>
-            </span>
+            <img
+              src="/brand-logo.png"
+              alt="Bilaas Kubaro"
+              className="h-11 w-auto max-w-[190px] object-contain transition-transform group-hover:-rotate-1"
+            />
           </Link>
 
           <div className="hidden items-center gap-1 md:flex">

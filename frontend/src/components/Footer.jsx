@@ -6,31 +6,12 @@ const Footer = () => {
       <div className="mx-auto max-w-6xl overflow-hidden rounded-3xl border border-white/80 bg-white/80 shadow-[0_16px_50px_-36px_rgba(15,48,53,0.3)] backdrop-blur">
         <div className="grid gap-10 px-6 py-9 sm:px-9 md:grid-cols-[1.4fr_1fr_1fr] md:py-11">
           <div className="max-w-sm">
-            <Link to="/" className="group inline-flex items-center gap-3">
-              <span className="flex size-10 items-center justify-center rounded-xl bg-brand-primary text-white transition-transform group-hover:-rotate-3">
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  className="size-5"
-                >
-                  <path
-                    d="M5 5.75A2.75 2.75 0 0 1 7.75 3H20v15H7.75A2.75 2.75 0 0 0 5 20.75v-15Z"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                    strokeLinejoin="round"
-                  />
-                  <path
-                    d="M5 17.5A2.5 2.5 0 0 1 7.5 15H20M9 7h7M9 10.5h7"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                    strokeLinecap="round"
-                  />
-                </svg>
-              </span>
-              <span className="text-lg font-bold tracking-tight text-brand-primary">
-                Bilaas <span className="text-brand-secondary">Kubaro</span>
-              </span>
+            <Link to="/" className="group inline-flex items-center">
+              <img
+                src="/brand-logo.png"
+                alt="Bilaas Kubaro"
+                className="h-12 w-auto max-w-[220px] object-contain transition-transform group-hover:-rotate-1"
+              />
             </Link>
             <p className="mt-4 text-sm leading-6 text-slate-500">
               A welcoming space for stories, ideas, and the people who share
