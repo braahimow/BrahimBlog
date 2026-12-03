@@ -14,6 +14,7 @@ import Home from "./pages/Home"
 import PostList from "./pages/PostList"
 import SignIn from "./pages/SignIn"
 import SignUp from "./pages/SignUp"
+import ServiceDetail from "./pages/ServiceDetail"
 
 const Profile = lazy(() => import("./pages/Profile"))
 const AdminUsers = lazy(() => import("./pages/Dashboard/Users"))
@@ -30,6 +31,7 @@ const App = () => {
           <Route path="/blogs" element={<Blog />} />
           <Route path="/blogs/:id" element={<BlogPost />} />
           <Route path="/contact" element={<Contact />} />
+          <Route path="/services/:slug" element={<ServiceDetail />} />
           <Route path="/signin" element={<SignIn />} />
           <Route path="/signup" element={<SignUp />} />
           <Route path="/dashboard" element={<Dashboard />} />
