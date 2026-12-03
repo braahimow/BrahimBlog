@@ -2,6 +2,7 @@ import { useEffect, useState } from "react"
 import { Link } from "react-router-dom"
 import DOMPurify from "dompurify"
 import { FiArrowRight, FiArrowUpRight, FiImage, FiPlus, FiRefreshCw, FiSearch, FiX } from "react-icons/fi"
+import ServicesSection from "../components/ServicesSection"
 
 const formatDate = (date) => {
   if (!date) return "Recently published"
@@ -281,6 +282,7 @@ const Home = () => {
             </div>
           )}
         </section>
+        <ServicesSection />
       </div>
     </main>
   )
