@@ -73,7 +73,7 @@ const Contact = () => {
             Let&apos;s start a conversation.
           </h1>
           <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-500 sm:text-base">
-            Have a question, a story idea, or something you&apos;d like to share? Send a note using the form below.
+            Have a project in mind, a question about our services or courses, or a story to share? Send us a message using the form below.
           </p>
         </header>
 
@@ -135,6 +135,8 @@ const Contact = () => {
                   className="w-full rounded-xl border border-[#d9e2dc] bg-white px-4 py-3 text-sm text-[#183f3b] outline-none transition focus:border-[#1d6b58] focus:ring-2 focus:ring-[#1d6b58]/15"
                 >
                   <option>General question</option>
+                  <option>Project inquiry</option>
+                  <option>Service inquiry</option>
                   <option>Story feedback</option>
                   <option>Writing collaboration</option>
                   <option>Course enrollment</option>
@@ -237,7 +239,7 @@ const Contact = () => {
               </a>
             </div>
             <p className="mt-5 border-t border-white/15 pt-5 text-sm leading-6 text-white/65">
-              For story ideas, feedback, collaborations, or anything else, send a note and tell us what&apos;s on your mind.
+              Contact us about projects, digital services, course enrollment, story ideas, or feedback. Choose a topic above and we&apos;ll help you take the next step.
             </p>
           </aside>
         </div>
