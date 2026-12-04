@@ -68,12 +68,16 @@ const Home = () => {
       <div className="mx-auto max-w-6xl">
         <section className="flex flex-col justify-between gap-6 border-b border-[#d9e2dc] pb-8 sm:flex-row sm:items-end sm:pb-10">
           <div className="max-w-2xl">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#b35038]">Maalmo · The blog</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#b35038]">MAALMO · YOUR VISION, OUR PASSION</p>
             <h1 className="mt-3 text-4xl font-semibold leading-tight tracking-tight text-[#183f3b] sm:text-5xl">
-              Stories worth sharing.
+              Great things happen when we work together.
             </h1>
             <p className="mt-3 max-w-xl text-sm leading-6 text-slate-500 sm:text-base">
-              Fresh ideas, lived experiences, and good reads from our community.
+              Every great idea deserves the chance to become something
+              extraordinary. Whether you&apos;re starting a business, building
+              your brand, or taking your digital presence to the next level,
+              we&apos;re here to make it happen. Your vision matters. Let&apos;s
+              bring it to life together.
             </p>
           </div>
           <Link
