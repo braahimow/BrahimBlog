@@ -6,6 +6,7 @@ import { selectCurrentUser } from "../redux/UserSlice"
 const links = [
   { label: "Home", to: "/" },
   { label: "Blogs", to: "/blogs" },
+  { label: "Courses", to: "/courses" },
   { label: "About", to: "/about" },
   { label: "Contact", to: "/contact" },
 ]

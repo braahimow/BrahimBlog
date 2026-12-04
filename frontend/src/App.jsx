@@ -7,6 +7,8 @@ import About from "./pages/About"
 import Blog from "./pages/Blog"
 import BlogPost from "./pages/BlogPost"
 import Contact from "./pages/Contact"
+import CourseDetail from "./pages/CourseDetail"
+import Courses from "./pages/Courses"
 import CreatePost from "./pages/CreatePost"
 import Dashboard from "./pages/Dashboard"
 import EditPost from "./pages/EditPost"
@@ -31,6 +33,8 @@ const App = () => {
           <Route path="/blogs" element={<Blog />} />
           <Route path="/blogs/:id" element={<BlogPost />} />
           <Route path="/contact" element={<Contact />} />
+          <Route path="/courses" element={<Courses />} />
+          <Route path="/courses/:slug" element={<CourseDetail />} />
           <Route path="/services/:slug" element={<ServiceDetail />} />
           <Route path="/signin" element={<SignIn />} />
           <Route path="/signup" element={<SignUp />} />

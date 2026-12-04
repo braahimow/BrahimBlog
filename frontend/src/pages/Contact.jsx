@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { useSearchParams } from "react-router-dom"
 import {
   FiArrowUpRight,
   FiCheck,
@@ -11,11 +12,14 @@ const CONTACT_EMAIL = "braahim@gmail.com"
 const WHATSAPP_NUMBER = "252611434258"
 
 const Contact = () => {
+  const [searchParams] = useSearchParams()
+  const courseInterest = searchParams.get("course")?.slice(0, 120)
+  const isCourseInquiry = searchParams.get("topic") === "Course enrollment" && courseInterest
   const [form, setForm] = useState({
     name: "",
     email: "",
-    topic: "General question",
-    message: "",
+    topic: isCourseInquiry ? "Course enrollment" : "General question",
+    message: isCourseInquiry ? `I'm interested in ${courseInterest}. Please share upcoming availability and enrollment details.` : "",
     channel: "whatsapp",
   })
   const [status, setStatus] = useState("")
@@ -133,6 +137,7 @@ const Contact = () => {
                   <option>General question</option>
                   <option>Story feedback</option>
                   <option>Writing collaboration</option>
+                  <option>Course enrollment</option>
                   <option>Technical support</option>
                   <option>Something else</option>
                 </select>
