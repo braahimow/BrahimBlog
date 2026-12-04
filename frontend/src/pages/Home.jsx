@@ -2,6 +2,7 @@ import { useEffect, useState } from "react"
 import { Link } from "react-router-dom"
 import DOMPurify from "dompurify"
 import { FiArrowRight, FiArrowUpRight, FiImage, FiPlus, FiRefreshCw, FiSearch, FiX } from "react-icons/fi"
+import ProjectsSection from "../components/ProjectsSection"
 import ServicesSection from "../components/ServicesSection"
 
 const formatDate = (date) => {
@@ -147,6 +148,7 @@ const Home = () => {
         )}
 
         <ServicesSection />
+        <ProjectsSection />
 
         <section aria-labelledby="latest-stories-heading" className="mt-8">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
