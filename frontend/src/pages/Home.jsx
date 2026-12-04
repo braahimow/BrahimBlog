@@ -81,10 +81,10 @@ const Home = () => {
             </p>
           </div>
           <Link
-            to="/create-post"
+            to="/contact"
             className="inline-flex min-h-12 items-center justify-center gap-2 self-start rounded-xl bg-[#123e43] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#1d6b58] sm:self-auto"
           >
-            <FiPlus aria-hidden="true" className="size-4" /> Create a post
+            <FiPlus aria-hidden="true" className="size-4" /> Get started
           </Link>
         </section>
 
@@ -146,12 +146,14 @@ const Home = () => {
           </section>
         )}
 
+        <ServicesSection />
+
         <section aria-labelledby="latest-stories-heading" className="mt-8">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#648078]">The latest</p>
               <h2 id="latest-stories-heading" className="mt-1 text-2xl font-semibold tracking-tight text-[#183f3b]">
-                Recent posts
+                Recent blogs
               </h2>
             </div>
             {!isLoading && !error && posts.length > 0 && (
@@ -280,13 +282,12 @@ const Home = () => {
             <div className="mt-8 border-y border-[#e2e8e3] py-10">
               <h3 className="text-xl font-semibold text-[#183f3b]">The first story is yours to tell.</h3>
               <p className="mt-2 text-sm text-slate-500">Start a post and share an idea with the community.</p>
-              <Link to="/create-post" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#1d6b58] hover:text-[#123e43]">
-                Create a post <FiArrowUpRight aria-hidden="true" className="size-4" />
+              <Link to="/contact" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#1d6b58] hover:text-[#123e43]">
+                Get started <FiArrowUpRight aria-hidden="true" className="size-4" />
               </Link>
             </div>
           )}
         </section>
-        <ServicesSection />
       </div>
     </main>
   )
