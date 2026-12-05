@@ -296,8 +296,8 @@ const LearnCourse = () => {
                 <div className="course-certificate-print mt-5 rounded-xl border-2 border-brand-secondary/30 bg-brand-sky/10 p-6 text-center">
                   <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-secondary">Certificate of completion</p>
                   <h3 className="mt-3 text-2xl font-semibold text-brand-primary">{course.title}</h3>
-                  <p className="mt-2 text-sm text-slate-600">Awarded to {certificate.learnerName || user.fullName || user.username}</p>
-                  <p className="mt-3 text-xs text-slate-500">Certificate ID: {certificate.certificateId || certificate.id}</p>
+                  <p className="mt-2 text-sm text-slate-600">Awarded to {certificate.learnerName || certificate.learner?.fullName || user.fullName || user.username}</p>
+                  <p className="mt-3 text-xs text-slate-500">Certificate ID: {certificate.certificateId || certificate.identifier || certificate.id}</p>
                   <button type="button" onClick={() => window.print()} className="mt-4 text-sm font-semibold text-brand-primary underline underline-offset-4 hover:text-brand-secondary">
                     Print or save certificate
                   </button>

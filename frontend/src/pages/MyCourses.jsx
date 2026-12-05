@@ -119,7 +119,7 @@ const MyCourses = () => {
                         : "This enrollment was not approved. Contact us or submit a new request from the course page."}
                     </p>
                   )}
-                  {enrollment.certificate?.certificateId && (
+                  {(enrollment.certificate?.certificateId || enrollment.certificate?.identifier) && (
                     <Link to={`/learn/${course.slug}`} className="ml-3 text-sm font-semibold text-brand-primary underline underline-offset-4 hover:text-brand-secondary">
                       View certificate
                     </Link>

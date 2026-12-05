@@ -13,6 +13,7 @@ const initialCourse = (course) => ({
   level: course?.level || "Beginner",
   duration: course?.duration || "",
   priceUsd: course?.priceUsd ?? 0,
+  pricingConfirmed: course?.pricingConfirmed ?? false,
   thumbnailUrl: course?.thumbnailUrl || "",
   paymentInstructions: course?.paymentInstructions || "",
   isPublished: course?.isPublished ?? false,
@@ -38,7 +39,13 @@ const CourseEditor = ({ course, onSave, onCancel, isSaving }) => {
   const [formError, setFormError] = useState("")
 
   const updateField = (field, value) =>
-    setForm((current) => ({ ...current, [field]: value }))
+    setForm((current) => ({
+      ...current,
+      [field]: value,
+      ...(["priceUsd", "duration"].includes(field) && value !== current[field]
+        ? { pricingConfirmed: false }
+        : {}),
+    }))
 
   const updateLesson = (index, field, value) =>
     setForm((current) => ({
@@ -164,7 +171,7 @@ const CourseEditor = ({ course, onSave, onCancel, isSaving }) => {
         </label>
         <label className={labelClass}>
           Duration
-          <input className={fieldClass} value={form.duration} maxLength={60} onChange={(event) => updateField("duration", event.target.value)} placeholder="4 weeks" />
+          <input className={fieldClass} value={form.duration} required maxLength={120} onChange={(event) => updateField("duration", event.target.value)} placeholder="4 weeks" />
         </label>
         <label className={labelClass}>
           Price (USD)
@@ -182,6 +189,17 @@ const CourseEditor = ({ course, onSave, onCancel, isSaving }) => {
           Manual payment instructions
           <textarea className={fieldClass} rows={3} value={form.paymentInstructions} maxLength={1200} onChange={(event) => updateField("paymentInstructions", event.target.value)} placeholder="Explain how learners should pay and submit a reference. Leave blank to direct them to Contact." />
         </label>
+        {Number(form.priceUsd) > 0 && (
+          <label className="flex items-start gap-2 text-sm leading-6 text-brand-primary sm:col-span-2">
+            <input
+              type="checkbox"
+              checked={form.pricingConfirmed}
+              onChange={(event) => updateField("pricingConfirmed", event.target.checked)}
+              className="mt-1 size-4 accent-brand-primary"
+            />
+            I confirm the current price and duration are accurate for this paid course.
+          </label>
+        )}
       </div>
 
       <section aria-labelledby="course-lessons-heading">

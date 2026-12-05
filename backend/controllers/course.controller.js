@@ -70,6 +70,7 @@ const safeEnrollment = (enrollment) => {
     quizAttempts: record.quizAttempts || [],
     quizResults: record.quizResults || [],
     certificate: record.certificateId ? {
+      certificateId: record.certificateId,
       identifier: record.certificateId,
       issuedAt: record.certificateIssuedAt,
     } : null,
@@ -263,6 +264,9 @@ export const enrollInCourse = async (req, res) => {
         error: "This paid course is not ready for enrollment; an admin must confirm its price and duration and add payment instructions",
       })
     }
+    if (!isFree && !paymentReference.trim()) {
+      return res.status(400).json({ error: "A payment reference is required for paid-course enrollment" })
+    }
 
     if (enrollment && enrollment.status !== "rejected") {
       await populateEnrollmentForResponse(enrollment)
@@ -362,10 +366,12 @@ export const markLessonComplete = async (req, res) => {
       enrollment.completedLessons.push(lesson._id)
       await enrollment.save()
     }
+    await populateEnrollmentForResponse(enrollment)
     return res.status(200).json({
       completed: true,
       completedLessons: enrollment.completedLessons,
       completion: completionState(course, enrollment),
+      enrollment: safeEnrollment(enrollment),
     })
   } catch (error) {
     return respondToError(res, error, "Unable to update lesson progress")
@@ -474,9 +480,11 @@ export const getCourseCertificate = async (req, res) => {
     const issuedEnrollment = await Enrollment.findById(enrollment._id)
     return res.status(200).json({
       certificate: {
+        certificateId: issuedEnrollment.certificateId,
         identifier: issuedEnrollment.certificateId,
         issuedAt: issuedEnrollment.certificateIssuedAt,
         course: { _id: course._id, slug: course.slug, title: course.title },
+        learnerName: req.user.fullName || req.user.username,
         learner: {
           _id: req.user._id,
           fullName: req.user.fullName,
@@ -612,6 +620,7 @@ export const importAdminCourses = async (req, res) => {
       skippedCount: skipped.length,
       createdSlugs: imported.map((course) => course.slug),
       skippedSlugs: skipped,
+      message: `Imported ${imported.length} new draft course${imported.length === 1 ? "" : "s"}; skipped ${skipped.length} existing course${skipped.length === 1 ? "" : "s"}.`,
     })
   } catch (error) {
     return respondToError(res, error, "Unable to import courses")
