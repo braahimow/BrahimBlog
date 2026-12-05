@@ -1,5 +1,6 @@
 import {
   FiBarChart2,
+  FiBookOpen,
   FiCode,
   FiCpu,
   FiTrendingUp,
@@ -121,3 +122,20 @@ export const courses = courseCategories.flatMap((category) =>
     theme: category.theme,
   })),
 )
+
+export const decorateCourse = (course) => {
+  const category = courseCategories.find((item) =>
+    item.slug === course.categorySlug || item.name === course.category,
+  )
+
+  return {
+    ...course,
+    categorySlug: course.categorySlug || category?.slug || "other",
+    categoryIcon: category?.icon || FiBookOpen,
+    theme: category?.theme || {
+      background: "bg-[#eaf4fb]",
+      foreground: "text-[#086288]",
+      glow: "bg-[#97d7ff]/50",
+    },
+  }
+}

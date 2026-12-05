@@ -16,9 +16,11 @@ const Navbar = () => {
   const user = useSelector(selectCurrentUser)
   const actionTo = user ? "/dashboard" : "/signup"
   const actionLabel = user ? "Dashboard" : "Join the community"
-  const navLinks = user?.role === "admin"
-    ? [...links, { label: "Admin", to: "/admin/users" }]
-    : links
+  const navLinks = [
+    ...links,
+    ...(user ? [{ label: "My courses", to: "/my-courses" }] : []),
+    ...(user?.role === "admin" ? [{ label: "Admin", to: "/admin/users" }] : []),
+  ]
 
   const closeMenu = () => setMenuOpen(false)
 

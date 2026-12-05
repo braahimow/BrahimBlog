@@ -4,6 +4,7 @@ import authRouter  from './routes/auth.route.js'
 import adminRouter from './routes/admin.route.js'
 import connectMongoDB from "./db/connectDB.js";
 import postRouter from "./routes/post.route.js";
+import courseRouter from "./routes/course.route.js";
 import cookieParser from "cookie-parser";
 import {v2 as cloudinary} from "cloudinary"
 
@@ -23,6 +24,7 @@ app.use(cookieParser())
 
 app.use("/api/auth", authRouter)
 app.use("/api/posts", postRouter)
+app.use("/api/courses", courseRouter)
 app.use("/api/admin", adminRouter)
 
 const   PORT = process.env.PORT || 3000;

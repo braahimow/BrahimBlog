@@ -11,20 +11,31 @@ const CourseCard = ({ course }) => {
         aria-label={`View ${course.title} course`}
         className={`relative flex aspect-[16/9] items-center justify-between overflow-hidden p-5 sm:p-6 ${course.theme.background}`}
       >
-        <span
-          aria-hidden="true"
-          className={`absolute -right-8 -top-10 size-40 rounded-full blur-2xl ${course.theme.glow}`}
-        />
-        <span
-          aria-hidden="true"
-          className={`absolute -bottom-14 left-1/3 size-36 rounded-full blur-2xl ${course.theme.glow}`}
-        />
-        <span className={`relative flex size-14 items-center justify-center rounded-2xl bg-white/80 shadow-sm sm:size-16 ${course.theme.foreground}`}>
-          <CategoryIcon aria-hidden="true" className="size-7 sm:size-8" />
-        </span>
-        <span className="relative max-w-[55%] text-right text-xs font-semibold uppercase leading-5 tracking-[0.14em] text-slate-600/75">
-          Learn<br />&amp; grow
-        </span>
+        {course.thumbnailUrl ? (
+          <img
+            src={course.thumbnailUrl}
+            alt=""
+            loading="lazy"
+            className="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+          />
+        ) : (
+          <>
+            <span
+              aria-hidden="true"
+              className={`absolute -right-8 -top-10 size-40 rounded-full blur-2xl ${course.theme.glow}`}
+            />
+            <span
+              aria-hidden="true"
+              className={`absolute -bottom-14 left-1/3 size-36 rounded-full blur-2xl ${course.theme.glow}`}
+            />
+            <span className={`relative flex size-14 items-center justify-center rounded-2xl bg-white/80 shadow-sm sm:size-16 ${course.theme.foreground}`}>
+              <CategoryIcon aria-hidden="true" className="size-7 sm:size-8" />
+            </span>
+            <span className="relative max-w-[55%] text-right text-xs font-semibold uppercase leading-5 tracking-[0.14em] text-slate-600/75">
+              Learn<br />&amp; grow
+            </span>
+          </>
+        )}
         <span className="absolute bottom-3 right-4 text-5xl font-semibold tracking-[-0.08em] text-slate-900/[0.06]" aria-hidden="true">
           M.
         </span>

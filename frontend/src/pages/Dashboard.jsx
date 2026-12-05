@@ -10,12 +10,15 @@ import {
   FiEdit3,
   FiFeather,
   FiFolder,
+  FiMonitor,
   FiLogOut,
   FiPlus,
   FiRefreshCw,
   FiUser,
 } from "react-icons/fi"
 import { clearUser, selectCurrentUser } from "../redux/UserSlice"
+import { courses, courseCategories } from "../data/courses"
+import { services } from "../data/services"
 
 const formatDate = (date) => {
   if (!date) return "Recently updated"
@@ -25,6 +28,14 @@ const formatDate = (date) => {
     day: "numeric",
     year: "numeric",
   }).format(new Date(date))
+}
+
+const getGreeting = (date) => {
+  const hour = date.getHours()
+
+  if (hour >= 5 && hour < 12) return "Good morning"
+  if (hour >= 12 && hour < 17) return "Good afternoon"
+  return "Good evening"
 }
 
 const Dashboard = () => {
@@ -37,7 +48,14 @@ const Dashboard = () => {
   const [logoutError, setLogoutError] = useState("")
   const [isLoggingOut, setIsLoggingOut] = useState(false)
   const [reloadKey, setReloadKey] = useState(0)
+  const [currentTime, setCurrentTime] = useState(() => new Date())
   const firstName = user?.fullName?.trim().split(/\s+/)[0] || user?.username || "Writer"
+  const greeting = getGreeting(currentTime)
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setCurrentTime(new Date()), 60_000)
+    return () => window.clearInterval(timer)
+  }, [])
 
   const handleLogout = async () => {
     const { default: Swal } = await import("sweetalert2")
@@ -132,26 +150,35 @@ const Dashboard = () => {
             <div className="max-w-2xl">
               <p className="mb-4 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#d6f27a]">
                 <FiFeather aria-hidden="true" className="size-4" />
-                Your writer&apos;s room
+                Your Maalmo dashboard
               </p>
               <h1 className="text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">
-                Good to see you, <span className="text-[#d6f27a]">{firstName}.</span>
+                {greeting}, <span className="text-[#d6f27a]">{firstName}.</span>
               </h1>
               <p className="mt-3 max-w-lg text-sm leading-6 text-white/70 sm:text-base">
-                A little space to gather your thoughts, shape your stories, and send them out into the world.
+                Write and manage your stories, explore practical courses, and discover the services Maalmo offers.
               </p>
             </div>
-            <Link
-              to="/create-post"
-              className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 self-start rounded-xl bg-[#d6f27a] px-5 text-sm font-bold text-[#173d37] transition-transform hover:-translate-y-0.5 md:self-auto"
-            >
-              <FiPlus aria-hidden="true" className="size-4" />
-              Write a story
-            </Link>
+            <div className="flex shrink-0 flex-wrap gap-3 self-start md:self-auto">
+              <Link
+                to="/courses"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#d6f27a] px-5 text-sm font-bold text-[#173d37] transition-transform hover:-translate-y-0.5"
+              >
+                <FiBookOpen aria-hidden="true" className="size-4" />
+                Explore courses
+              </Link>
+              <Link
+                to="/create-post"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-4 text-sm font-semibold text-white transition-colors hover:bg-white/15"
+              >
+                <FiPlus aria-hidden="true" className="size-4" />
+                Write a story
+              </Link>
+            </div>
           </div>
         </section>
 
-        <nav aria-label="Dashboard actions" className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <nav aria-label="Dashboard actions" className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
           <Link
             to="/posts"
             className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[#d9e2dc] bg-white/70 px-3 text-sm font-semibold text-[#183f3b] transition-colors hover:border-[#1d6b58] hover:bg-[#e8f2eb]"
@@ -165,6 +192,36 @@ const Dashboard = () => {
           >
             <FiPlus aria-hidden="true" className="size-4 text-[#1d6b58]" />
             Create post
+          </Link>
+          <Link
+            to="/courses"
+            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[#d9e2dc] bg-white/70 px-3 text-sm font-semibold text-[#183f3b] transition-colors hover:border-[#1d6b58] hover:bg-[#e8f2eb]"
+          >
+            <FiBookOpen aria-hidden="true" className="size-4 text-[#1d6b58]" />
+            Courses
+          </Link>
+          <Link
+            to="/my-courses"
+            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[#d9e2dc] bg-white/70 px-3 text-sm font-semibold text-[#183f3b] transition-colors hover:border-[#1d6b58] hover:bg-[#e8f2eb]"
+          >
+            <FiBookOpen aria-hidden="true" className="size-4 text-[#1d6b58]" />
+            My courses
+          </Link>
+          {user?.role === "admin" && (
+            <Link
+              to="/admin/courses"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[#d9e2dc] bg-white/70 px-3 text-sm font-semibold text-[#183f3b] transition-colors hover:border-[#1d6b58] hover:bg-[#e8f2eb]"
+            >
+              <FiMonitor aria-hidden="true" className="size-4 text-[#1d6b58]" />
+              Manage courses
+            </Link>
+          )}
+          <Link
+            to={services.length ? `/services/${services[0].slug}` : "/contact"}
+            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[#d9e2dc] bg-white/70 px-3 text-sm font-semibold text-[#183f3b] transition-colors hover:border-[#1d6b58] hover:bg-[#e8f2eb]"
+          >
+            <FiMonitor aria-hidden="true" className="size-4 text-[#1d6b58]" />
+            Services
           </Link>
           <Link
             to="/profile"
@@ -184,6 +241,43 @@ const Dashboard = () => {
           </button>
         </nav>
         {logoutError && <p role="alert" className="mt-2 text-right text-sm text-[#9b422f]">{logoutError}</p>}
+
+        <section aria-label="Explore Maalmo" className="mt-7 grid gap-3 sm:grid-cols-2">
+          <Link
+            to="/courses"
+            className="group flex items-center justify-between gap-4 rounded-2xl border border-[#d9e2dc] bg-white/75 p-4 transition-colors hover:border-[#9ab9aa] hover:bg-white sm:p-5"
+          >
+            <span className="flex min-w-0 items-center gap-3">
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#eaf4fb] text-[#086288]">
+                <FiBookOpen aria-hidden="true" className="size-5" />
+              </span>
+              <span>
+                <span className="block text-sm font-semibold text-[#183f3b]">Explore courses</span>
+                <span className="mt-1 block text-xs text-slate-500">
+                  {courseCategories.length} learning categories · {courses.length} courses
+                </span>
+              </span>
+            </span>
+            <FiArrowUpRight aria-hidden="true" className="size-4 shrink-0 text-[#648078] transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+          </Link>
+          <Link
+            to={services.length ? `/services/${services[0].slug}` : "/contact"}
+            className="group flex items-center justify-between gap-4 rounded-2xl border border-[#d9e2dc] bg-white/75 p-4 transition-colors hover:border-[#9ab9aa] hover:bg-white sm:p-5"
+          >
+            <span className="flex min-w-0 items-center gap-3">
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#eaf5f3] text-[#26796d]">
+                <FiMonitor aria-hidden="true" className="size-5" />
+              </span>
+              <span>
+                <span className="block text-sm font-semibold text-[#183f3b]">Discover our services</span>
+                <span className="mt-1 block text-xs text-slate-500">
+                  {services.length} ways we help ideas grow
+                </span>
+              </span>
+            </span>
+            <FiArrowUpRight aria-hidden="true" className="size-4 shrink-0 text-[#648078] transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+          </Link>
+        </section>
 
         <section aria-label="Writing overview" className="mt-7 grid gap-3 sm:grid-cols-3">
           <div className="flex min-h-28 items-center gap-4 border-b border-[#d9e2dc] px-2 py-4 sm:border-b-0 sm:border-r sm:px-5">
@@ -310,7 +404,7 @@ const Dashboard = () => {
             {user?.email && <p className="mt-3 break-all text-sm text-[#61736d]">{user.email}</p>}
             <div className="mt-5 flex items-center gap-2 border-t border-[#dce1d4] pt-4 text-xs font-semibold uppercase tracking-[0.1em] text-[#648078]">
               <FiFeather aria-hidden="true" className="size-4 text-[#b35038]" />
-              Stories worth sharing
+              Learn, build, and share
             </div>
           </aside>
         </section>

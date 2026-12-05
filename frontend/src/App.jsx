@@ -21,6 +21,9 @@ import ServiceDetail from "./pages/ServiceDetail"
 const Profile = lazy(() => import("./pages/Profile"))
 const AdminUsers = lazy(() => import("./pages/Dashboard/Users"))
 const AdminPosts = lazy(() => import("./pages/Dashboard/Posts"))
+const AdminCourses = lazy(() => import("./pages/Dashboard/Courses"))
+const MyCourses = lazy(() => import("./pages/MyCourses"))
+const LearnCourse = lazy(() => import("./pages/LearnCourse"))
 
 const App = () => {
   return (
@@ -57,6 +60,32 @@ const App = () => {
                   <AdminPosts />
                 </Suspense>
               </AdminRoute>
+            )}
+          />
+          <Route
+            path="/admin/courses"
+            element={(
+              <AdminRoute>
+                <Suspense fallback={<main className="px-4 py-10 text-sm text-slate-500">Loading course administration...</main>}>
+                  <AdminCourses />
+                </Suspense>
+              </AdminRoute>
+            )}
+          />
+          <Route
+            path="/my-courses"
+            element={(
+              <Suspense fallback={<main className="px-4 py-10 text-sm text-slate-500">Loading your courses...</main>}>
+                <MyCourses />
+              </Suspense>
+            )}
+          />
+          <Route
+            path="/learn/:slug"
+            element={(
+              <Suspense fallback={<main className="px-4 py-10 text-sm text-slate-500">Loading course lessons...</main>}>
+                <LearnCourse />
+              </Suspense>
             )}
           />
           <Route

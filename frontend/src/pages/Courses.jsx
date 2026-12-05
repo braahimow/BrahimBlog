@@ -1,13 +1,53 @@
-import { useMemo, useState } from "react"
-import { FiSearch, FiX } from "react-icons/fi"
+import { useEffect, useMemo, useState } from "react"
+import { Link } from "react-router-dom"
+import { useSelector } from "react-redux"
+import { FiArrowUpRight, FiRefreshCw, FiSearch, FiX } from "react-icons/fi"
 import CourseCard from "../components/CourseCard"
-import { courseCategories, courses } from "../data/courses"
+import { courseCategories, courses as localCourses, decorateCourse } from "../data/courses"
+import { selectCurrentUser } from "../redux/UserSlice"
 
 const Courses = () => {
+  const user = useSelector(selectCurrentUser)
   const [activeCategory, setActiveCategory] = useState("all")
   const [search, setSearch] = useState("")
   const [showAll, setShowAll] = useState(false)
+  const [courses, setCourses] = useState([])
+  const [isLoading, setIsLoading] = useState(true)
+  const [error, setError] = useState("")
+  const [isUsingPreviewCatalog, setIsUsingPreviewCatalog] = useState(false)
+  const [reloadKey, setReloadKey] = useState(0)
   const searchTerm = search.trim().toLocaleLowerCase()
+
+  useEffect(() => {
+    const controller = new AbortController()
+    const loadCourses = async () => {
+      setIsLoading(true)
+      setError("")
+      try {
+        const response = await fetch("/api/courses", { signal: controller.signal })
+        const result = await response.json()
+        if (!response.ok) throw new Error(result.error || "Courses could not be loaded.")
+
+        const availableCourses = Array.isArray(result) ? result : result.courses || []
+        if (!availableCourses.length) {
+          setCourses(localCourses.map(decorateCourse))
+          setIsUsingPreviewCatalog(true)
+        } else {
+          setCourses(availableCourses.map(decorateCourse))
+          setIsUsingPreviewCatalog(false)
+        }
+      } catch (requestError) {
+        if (requestError.name !== "AbortError") {
+          setError(requestError.message || "Courses could not be loaded.")
+        }
+      } finally {
+        if (!controller.signal.aborted) setIsLoading(false)
+      }
+    }
+
+    loadCourses()
+    return () => controller.abort()
+  }, [reloadKey])
 
   const matchingCourses = useMemo(
     () =>
@@ -20,13 +60,16 @@ const Courses = () => {
 
         return matchesCategory && matchesSearch
       }),
-    [activeCategory, searchTerm],
+    [courses, activeCategory, searchTerm],
   )
 
   const hasActiveFilter = activeCategory !== "all" || Boolean(searchTerm)
+  const featuredCourses = matchingCourses.filter((course) => course.featured)
   const visibleCourses = hasActiveFilter || showAll
     ? matchingCourses
-    : matchingCourses.filter((course) => course.featured)
+    : featuredCourses.length
+      ? featuredCourses
+      : matchingCourses.slice(0, 6)
 
   const resetFilters = () => {
     setActiveCategory("all")
@@ -56,6 +99,11 @@ const Courses = () => {
         </header>
 
         <section aria-labelledby="course-catalog-heading" className="pt-8 sm:pt-10">
+          {isUsingPreviewCatalog && (
+            <p role="status" className="mb-5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-900">
+              Showing course previews while the administrator sets up the catalog. Enrollment opens when a course is published.
+            </p>
+          )}
           <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand-secondary">
@@ -65,6 +113,11 @@ const Courses = () => {
                 Explore courses
               </h2>
             </div>
+            {user?.role === "admin" && (
+              <Link to="/admin/courses" className="inline-flex min-h-10 items-center gap-2 self-start text-sm font-semibold text-brand-primary hover:text-brand-secondary lg:self-auto">
+                Manage courses <FiArrowUpRight aria-hidden="true" className="size-4" />
+              </Link>
+            )}
             <label className="relative block w-full lg:max-w-sm">
               <FiSearch aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-brand-secondary" />
               <input
@@ -101,7 +154,10 @@ const Courses = () => {
             >
               All courses
             </button>
-            {courseCategories.map(({ slug, name }) => (
+            {[...new Map([
+              ...courseCategories.map(({ slug, name }) => [slug, { slug, name }]),
+              ...courses.map((course) => [course.categorySlug, { slug: course.categorySlug, name: course.category }]),
+            ]).values()].map(({ slug, name }) => (
               <button
                 key={slug}
                 type="button"
@@ -124,7 +180,9 @@ const Courses = () => {
                 ? `${matchingCourses.length} ${matchingCourses.length === 1 ? "course" : "courses"} found`
                 : showAll
                   ? `All ${matchingCourses.length} courses`
-                  : `${visibleCourses.length} featured courses`}
+                  : featuredCourses.length
+                    ? `${visibleCourses.length} featured courses`
+                    : `${visibleCourses.length} courses`}
             </p>
             {hasActiveFilter && (
               <button
@@ -137,7 +195,18 @@ const Courses = () => {
             )}
           </div>
 
-          {visibleCourses.length ? (
+          {error ? (
+            <div role="alert" className="mt-5 flex flex-col items-start justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-4 sm:flex-row sm:items-center">
+              <p className="text-sm text-red-800">{error}</p>
+              <button type="button" onClick={() => setReloadKey((key) => key + 1)} className="inline-flex items-center gap-2 text-sm font-semibold text-red-800">
+                <FiRefreshCw aria-hidden="true" className="size-4" /> Try again
+              </button>
+            </div>
+          ) : isLoading ? (
+            <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-label="Loading courses">
+              {[0, 1, 2].map((item) => <div key={item} className="h-96 animate-pulse rounded-2xl bg-brand-sky/15" />)}
+            </div>
+          ) : visibleCourses.length ? (
             <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {visibleCourses.map((course) => <CourseCard key={course.slug} course={course} />)}
             </div>

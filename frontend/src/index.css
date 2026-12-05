@@ -301,3 +301,25 @@ a {
     transition-duration: 0.01ms !important;
   }
 }
+
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+
+  .course-certificate-print,
+  .course-certificate-print * {
+    visibility: visible !important;
+  }
+
+  .course-certificate-print {
+    position: fixed;
+    inset: 10%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    border: 2px solid #086288;
+    background: white;
+    color: #183f3b;
+  }
+}

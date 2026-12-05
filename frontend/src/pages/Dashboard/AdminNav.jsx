@@ -3,6 +3,7 @@ import { NavLink } from "react-router-dom"
 const adminTabs = [
   { to: "/admin/users", label: "Users" },
   { to: "/admin/posts", label: "Posts" },
+  { to: "/admin/courses", label: "Courses" },
 ]
 
 const AdminNav = () => (
