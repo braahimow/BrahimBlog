@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto"
 import mongoose from "mongoose"
 import Course from "../models/course.model.js"
 import Enrollment from "../models/enrollment.model.js"
+import { canPermission } from "../utils/permissions.js"
 
 const COURSE_FIELDS = [
   "title", "slug", "description", "category", "categorySlug", "level", "duration",
@@ -497,10 +498,20 @@ export const getCourseCertificate = async (req, res) => {
   }
 }
 
-export const getAdminCourses = async (_req, res) => {
+export const getAdminCourses = async (req, res) => {
   try {
     const courses = await Course.find().sort({ createdAt: -1 })
-    return res.status(200).json(courses)
+    const canEdit = canPermission(req.user, "courses", "update")
+    const canViewPaymentInstructions = canPermission(req.user, "payments", "read")
+    return res.status(200).json(courses.map((course) => {
+      const result = course.toObject()
+      if (!canEdit) {
+        result.lessons = result.lessons.map(({ _id, title, order }) => ({ _id, title, order }))
+        result.quizzes = result.quizzes.map(({ _id, title }) => ({ _id, title }))
+      }
+      if (!canViewPaymentInstructions) delete result.paymentInstructions
+      return result
+    }))
   } catch (error) {
     return respondToError(res, error, "Unable to load admin courses")
   }
@@ -509,6 +520,9 @@ export const getAdminCourses = async (_req, res) => {
 export const createAdminCourse = async (req, res) => {
   const validated = validateCourseInput(req.body)
   if (validated.error) return res.status(400).json({ error: validated.error })
+  if (validated.value.isPublished === true && !canPermission(req.user, "courses", "publish")) {
+    return res.status(403).json({ error: "Publishing permission is required" })
+  }
   try {
     const course = await Course.create(validated.value)
     return res.status(201).json(course)

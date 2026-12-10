@@ -1,14 +1,21 @@
 import { NavLink } from "react-router-dom"
+import { useSelector } from "react-redux"
+import { selectCurrentUser } from "../../redux/UserSlice"
+import { hasPermission } from "../../utils/permissions"
 
 const adminTabs = [
-  { to: "/admin/users", label: "Users" },
-  { to: "/admin/posts", label: "Posts" },
-  { to: "/admin/courses", label: "Courses" },
+  { to: "/admin/team", label: "Team & Permissions", resource: "users", action: "read" },
+  { to: "/admin/posts", label: "Posts", resource: "blogs", action: "read" },
+  { to: "/admin/courses", label: "Courses", resource: "courses", action: "read" },
 ]
 
-const AdminNav = () => (
-  <nav aria-label="Admin sections" className="mb-8 flex gap-2 border-b border-[#d9e2dc]">
-    {adminTabs.map((tab) => (
+const AdminNav = () => {
+  const user = useSelector(selectCurrentUser)
+  const visibleTabs = adminTabs.filter((tab) => hasPermission(user, tab.resource, tab.action))
+
+  return (
+    <nav aria-label="Admin sections" className="mb-8 flex flex-wrap gap-2 border-b border-[#d9e2dc]">
+      {visibleTabs.map((tab) => (
       <NavLink
         key={tab.to}
         to={tab.to}
@@ -22,8 +29,9 @@ const AdminNav = () => (
       >
         {tab.label}
       </NavLink>
-    ))}
-  </nav>
-)
+      ))}
+    </nav>
+  )
+}
 
 export default AdminNav

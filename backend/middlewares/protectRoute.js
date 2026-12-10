@@ -29,6 +29,20 @@ export const protectRoute = async(req, res, next )=>{
       res.clearCookie("access_token")
       return res.status(403).json({ error: "Your account has been disabled" })
     }
+    const activityCutoff = new Date(Date.now() - 5 * 60 * 1000)
+    if (!user.lastActiveAt || user.lastActiveAt < activityCutoff) {
+      await User.updateOne(
+        {
+          _id: user._id,
+          $or: [
+            { lastActiveAt: { $lt: activityCutoff } },
+            { lastActiveAt: { $exists: false } },
+            { lastActiveAt: null },
+          ],
+        },
+        { $set: { lastActiveAt: new Date() } },
+      )
+    }
     // Add the user to the request object for further use
     req.user=user;
 

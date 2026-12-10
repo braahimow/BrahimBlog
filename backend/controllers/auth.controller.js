@@ -5,6 +5,7 @@ import {v2 as cloudinary} from "cloudinary";
 import { generateTokenAndSetCookie } from "../utils/generateTokenAndSetCookie.js";
 import { deleteCloudinaryImage } from "../utils/cloudinaryImage.js";
 import { verifyGoogleIdToken } from "../utils/firebaseAdmin.js";
+import { getEffectivePermissions, normalizeRole } from "../utils/permissions.js"
 
 const publicUser = (user) => ({
   _id: user._id,
@@ -12,7 +13,9 @@ const publicUser = (user) => ({
   username: user.username,
   email: user.email,
   profileImage: user.profileImage || "",
-  role: user.role || "user",
+  role: normalizeRole(user.role),
+  permissionOverrides: user.permissionOverrides || [],
+  permissions: getEffectivePermissions(user),
   isActive: user.isActive !== false,
   hasPassword: Boolean(user.password),
 })
@@ -90,6 +93,7 @@ export const register = async (req, res) =>{
         })
         if(newUser){
           // Let's save the user
+          newUser.lastActiveAt = new Date()
           await newUser.save()
           generateTokenAndSetCookie(newUser._id, res)
           return res.status(201).json(publicUser(newUser))
@@ -134,6 +138,8 @@ export const login = async (req, res) =>{
       })
     }
 
+    user.lastActiveAt = new Date()
+    await user.save()
     generateTokenAndSetCookie(user._id, res);
     res.status(200).json(publicUser(user));
 
@@ -189,6 +195,8 @@ export const googleLogin = async (req, res) => {
       return res.status(403).json({ error: "Your account has been disabled. Contact an administrator." })
     }
 
+    user.lastActiveAt = new Date()
+    await user.save()
     generateTokenAndSetCookie(user._id, res)
     return res.status(200).json(publicUser(user))
   } catch (error) {
@@ -341,11 +349,10 @@ export const deleteAccount = async (req, res) => {
       }
     }
 
-    if (user.role === "admin") {
-      const adminCount = await User.countDocuments({ role: "admin", isActive: { $ne: false } })
-      if (adminCount <= 1) {
-        return res.status(409).json({ error: "The last admin account cannot be deleted" })
-      }
+    if (normalizeRole(user.role) === "owner") {
+      return res.status(409).json({
+        error: "Owners must transfer or remove their role from Team & Permissions before deleting their account",
+      })
     }
 
     const posts = await Post.find({ author: user._id }).select("image")

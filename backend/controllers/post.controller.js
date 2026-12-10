@@ -2,6 +2,7 @@ import Post from "../models/post.model.js";
 import User from "../models/user.model.js";
 import {v2 as cloudinary} from "cloudinary"
 import { deleteCloudinaryImage } from "../utils/cloudinaryImage.js";
+import { canPermission } from "../utils/permissions.js"
 
 const publishedPostFilter = {
   $or: [
@@ -35,6 +36,7 @@ export const createPost = async(req, res)=>{
   try {
     // 1. Destructuring post content from request body
     const {content, title, category} = req.body ;
+    const requestedPublished = req.body.isPublished
     let {link} = req.body;
     let {image } = req.body;
 
@@ -48,6 +50,15 @@ export const createPost = async(req, res)=>{
       return res.status(400).json({
         error: "Title and content are required"
       })
+    }
+    if (requestedPublished !== undefined && typeof requestedPublished !== "boolean") {
+      return res.status(400).json({ error: "isPublished must be true or false" })
+    }
+    if (requestedPublished === true && !canPermission(req.user, "blogs", "publish")) {
+      return res.status(403).json({ error: "Publishing permission is required" })
+    }
+    if (image && !canPermission(req.user, "media", "create")) {
+      return res.status(403).json({ error: "Media creation permission is required to add an image" })
     }
     if (image) {
       const resolvedImage = await resolvePostImage(image)
@@ -75,6 +86,7 @@ export const createPost = async(req, res)=>{
       author: userId,
       image,
       link,
+      isPublished: requestedPublished ?? canPermission(req.user, "blogs", "publish"),
     })
 
     // Let's Save the post
@@ -207,17 +219,20 @@ export const updatePost = async(req, res)=>{
     }
 
     // Check if the authenticated user is the author of the post
-    if(post.author.toString() !== userId && req.user.role !== "admin"){
-      return res.status(403).json({
-        error: "You are not authorized to update this post"
-      })
-    }
-
     // validate updated: at least one field should be provided for update
-    if(!content && !title && !category && !image && !link){
+    const hasUpdateField = ["content", "title", "category", "image", "link"]
+      .some((field) => Object.hasOwn(req.body, field) && req.body[field] !== undefined)
+    if (!hasUpdateField) {
       return res.status(400).json({
         error: "At least one field must be provided for update"
       })
+    }
+
+    if (Object.hasOwn(req.body, "image")) {
+      const requiredMediaAction = image === null ? "delete" : "update"
+      if (!canPermission(req.user, "media", requiredMediaAction)) {
+        return res.status(403).json({ error: `Media ${requiredMediaAction} permission is required` })
+      }
     }
 
     //New image upload handling
@@ -264,9 +279,9 @@ export const deletePost = async(req, res)=>{
         error: "Post not found"
       })
     }
-    if(post.author.toString() !== req.user._id.toString() && req.user.role !== "admin"){
+    if (post.image && !canPermission(req.user, "media", "delete")) {
       return res.status(403).json({
-        error: "Unauthorized to delete this post"
+        error: "Media delete permission is required to remove a post with a cover image"
       })
     }
     

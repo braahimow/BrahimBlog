@@ -1,5 +1,11 @@
 import mongoose from "mongoose";
 
+const permissionOverrideSchema = new mongoose.Schema({
+  resource: { type: String, required: true, trim: true },
+  action: { type: String, required: true, trim: true },
+  allowed: { type: Boolean, required: true },
+}, { _id: false })
+
 const userSchema = mongoose.Schema({
     username: {
       type: String,
@@ -21,8 +27,16 @@ const userSchema = mongoose.Schema({
     },
     role: {
       type: String,
-      enum: ["user", "admin"],
-      default: "user",
+      enum: ["owner", "editor", "viewer", "user", "admin"],
+      default: "viewer",
+    },
+    permissionOverrides: {
+      type: [permissionOverrideSchema],
+      default: [],
+    },
+    firebaseCustomClaims: {
+      type: [{ type: String, trim: true }],
+      default: [],
     },
     firebaseUid: {
       type: String,
@@ -33,12 +47,16 @@ const userSchema = mongoose.Schema({
       type: Boolean,
       default: true,
     },
+    lastActiveAt: {
+      type: Date,
+      default: null,
+    },
     password: {
       type: String,
       default: "",
     },
   }, {
-    timestamp: true
+    timestamps: true,
   } //CreatedAt , UpdatedAt
 )
 
