@@ -140,8 +140,12 @@ export const login = async (req, res) =>{
 
     user.lastActiveAt = new Date()
     await user.save()
-    generateTokenAndSetCookie(user._id, res);
-    res.status(200).json(publicUser(user));
+    const accessToken = generateTokenAndSetCookie(user._id, res);
+    const response = publicUser(user);
+    if (req.query.includeToken === "true") {
+      response.accessToken = accessToken;
+    }
+    res.status(200).json(response);
 
   } catch (error) {
     console.error(`Error in login controller: ${error.message}`)

@@ -10,4 +10,6 @@ export const generateTokenAndSetCookie = (userId, res )=>{
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
   })
+
+  return token
 }

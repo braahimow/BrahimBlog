@@ -5,7 +5,9 @@ import User from "../models/user.model.js";
 export const protectRoute = async(req, res, next )=>{
   try {
     // Let's check if the user has a token or not
-    const token = req.cookies?.access_token
+    const authorization = req.get("authorization")
+    const bearerToken = authorization?.match(/^Bearer\s+(.+)$/i)?.[1]
+    const token = bearerToken || req.cookies?.access_token
     if(!token){
       return res.status(401).json({
         error: "Unauthorized: No Token Provided",
