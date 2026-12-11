@@ -11,6 +11,8 @@ import {
   removeTeamMember,
   revokeTeamInvitation,
   updateFirebaseCustomClaims,
+  updateTeamMemberProfile,
+  updateTeamRolePolicy,
   updateTeamMemberPermissions,
   updateTeamMemberRole,
   updateTeamMemberStatus,
@@ -35,6 +37,7 @@ const router = Router()
 
 router.use(protectRoute)
 router.get("/team/config", requireOwner, getTeamConfig)
+router.put("/team/roles/:role", requireOwner, updateTeamRolePolicy)
 router.get("/team/audit", requireOwner, getPermissionAuditLog)
 router.get("/team/invitations", requireOwner, getTeamInvitations)
 router.post("/team/invitations", requireOwner, createTeamInvitation)
@@ -42,6 +45,7 @@ router.post("/team/invitations/accept", acceptTeamInvitation)
 router.delete("/team/invitations/:invitationId", requireOwner, revokeTeamInvitation)
 router.get("/users", requirePermission("users", "read"), getTeamMembers)
 router.get("/users/:userId", requirePermission("users", "read"), getTeamMember)
+router.patch("/users/:userId/profile", requireOwner, updateTeamMemberProfile)
 router.patch("/users/:userId/role", requireOwner, updateTeamMemberRole)
 router.put("/users/:userId/permissions", requireOwner, updateTeamMemberPermissions)
 router.put("/users/:userId/firebase-claims", requireOwner, updateFirebaseCustomClaims)

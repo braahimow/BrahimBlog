@@ -17,12 +17,14 @@ const Navbar = () => {
   const user = useSelector(selectCurrentUser)
   const actionTo = user ? "/dashboard" : "/signup"
   const actionLabel = user ? "Dashboard" : "Join the community"
+  const teamAdmin = hasPermission(user, "roles", "manage")
+  const userAdmin = hasPermission(user, "users", "read")
   const navLinks = [
     ...links,
     ...(user ? [{ label: "My courses", to: "/my-courses" }] : []),
-    ...(hasPermission(user, "users", "read")
-      ? [{ label: "Manage users", to: "/admin/users" }]
-      : []),
+    ...(teamAdmin
+      ? [{ label: "Team & Permissions", to: "/admin/team" }]
+      : userAdmin ? [{ label: "Manage users", to: "/admin/users" }] : []),
   ]
 
   const closeMenu = () => setMenuOpen(false)

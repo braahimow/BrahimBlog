@@ -20,10 +20,12 @@ import ServiceDetail from "./pages/ServiceDetail"
 
 const Profile = lazy(() => import("./pages/Profile"))
 const AdminUsers = lazy(() => import("./pages/Dashboard/Users"))
+const Team = lazy(() => import("./pages/Dashboard/Team"))
 const AdminPosts = lazy(() => import("./pages/Dashboard/Posts"))
 const AdminCourses = lazy(() => import("./pages/Dashboard/Courses"))
 const MyCourses = lazy(() => import("./pages/MyCourses"))
 const LearnCourse = lazy(() => import("./pages/LearnCourse"))
+const AcceptInvitation = lazy(() => import("./pages/AcceptInvitation"))
 
 const App = () => {
   return (
@@ -48,6 +50,16 @@ const App = () => {
               <AdminRoute>
                 <Suspense fallback={<main className="px-4 py-10 text-sm text-slate-500">Loading admin tools...</main>}>
                   <AdminUsers />
+                </Suspense>
+              </AdminRoute>
+            )}
+          />
+          <Route
+            path="/admin/team"
+            element={(
+              <AdminRoute resource="roles" action="manage">
+                <Suspense fallback={<main className="px-4 py-10 text-sm text-slate-500">Loading team tools...</main>}>
+                  <Team />
                 </Suspense>
               </AdminRoute>
             )}
@@ -93,6 +105,14 @@ const App = () => {
             element={(
               <Suspense fallback={<main className="px-4 py-10 text-sm text-slate-500">Loading profile...</main>}>
                 <Profile />
+              </Suspense>
+            )}
+          />
+          <Route
+            path="/accept-invitation"
+            element={(
+              <Suspense fallback={<main className="px-4 py-10 text-sm text-slate-500">Loading invitation...</main>}>
+                <AcceptInvitation />
               </Suspense>
             )}
           />

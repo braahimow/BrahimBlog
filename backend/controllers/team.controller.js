@@ -3,6 +3,7 @@ import mongoose from "mongoose"
 import Post from "../models/post.model.js"
 import User from "../models/user.model.js"
 import TeamInvitation from "../models/teamInvitation.model.js"
+import TeamRolePolicy from "../models/teamRolePolicy.model.js"
 import PermissionAudit from "../models/permissionAudit.model.js"
 import { deleteCloudinaryImage } from "../utils/cloudinaryImage.js"
 import {
@@ -33,19 +34,37 @@ const respondToError = (res, error, fallback) => {
 
 const withTransaction = async (operation) => {
   const session = await mongoose.startSession()
-  let result
   try {
-    await session.withTransaction(async () => {
-      result = await operation(session)
-    })
-    return result
+    try {
+      let result
+      await session.withTransaction(async () => {
+        result = await operation(session)
+      })
+      return result
+    } catch (error) {
+      if (error.code !== 20
+        && !error.message.includes("Transaction numbers are only allowed on a replica set member or mongos")) {
+        throw error
+      }
+
+      console.warn("MongoDB is standalone; applying team changes without a transaction.")
+      return await operation()
+    }
   } finally {
     await session.endSession()
   }
 }
 
 const writeAudit = (session, { actor, targetUser = null, action, details = {} }) =>
-  PermissionAudit.create([{ actor, targetUser, action, details }], { session })
+  PermissionAudit.create(
+    [{ actor, targetUser, action, details }],
+    session ? { session } : {},
+  )
+
+const withSession = (query, session) => session ? query.session(session) : query
+const sessionOptions = (session, options = {}) => session
+  ? { ...options, session }
+  : options
 
 const accountCreatedAt = (user) =>
   user.createdAt || (user._id?.getTimestamp ? user._id.getTimestamp() : null)
@@ -74,15 +93,25 @@ const memberResponse = (user, { includePermissions = false, includeFirebase = fa
   return result
 }
 
+const withRolePolicy = async (user) => {
+  const member = typeof user.toObject === "function" ? user.toObject() : user
+  const role = normalizeRole(member.role)
+  if (role === "owner") return { ...member, rolePermissionOverrides: [] }
+
+  const policy = await TeamRolePolicy.findOne({ role }).select("permissions").lean()
+  return { ...member, rolePermissionOverrides: policy?.permissions || [] }
+}
+
 const cleanPermissionOverrides = (permissions) =>
   permissions.map(({ resource, action, allowed }) => ({ resource, action, allowed }))
 
 const ensureAnotherActiveOwner = async (session, targetUserId) => {
-  const count = await User.countDocuments({
+  const query = User.countDocuments({
     role: "owner",
     isActive: { $ne: false },
     _id: { $ne: targetUserId },
-  }).session(session)
+  })
+  const count = await withSession(query, session)
   if (!count) throw httpError(409, "At least one active Owner must remain")
 }
 
@@ -100,29 +129,107 @@ const memberPermissionOptions = (user) => {
   return ROLES.includes(role) ? role : "viewer"
 }
 
-export const getTeamConfig = (_req, res) => {
-  return res.status(200).json({
-    roles: [
-      { id: "owner", label: "Owner", description: "Full control of users, content, settings, and permissions." },
-      { id: "editor", label: "Editor", description: "Create and update content; publishing and destructive actions require explicit permission." },
-      { id: "viewer", label: "Viewer", description: "Read-only access to the dashboard sections they are allowed to view." },
-    ],
-    permissions: PERMISSION_CATALOG,
-    firebaseCustomClaimAllowlist: getFirebaseCustomClaimAllowlist(),
-    firebaseClaimsAreAppAuthorization: false,
-  })
+const editablePermissionsForRole = (role) =>
+  Object.entries(PERMISSION_CATALOG).flatMap(([resource, actions]) =>
+    actions
+      .filter((action) => !validatePermissionOverrides(role, [
+        { resource, action, allowed: true },
+      ]).error)
+      .map((action) => ({ resource, action })),
+  )
+
+export const getTeamConfig = async (_req, res) => {
+  try {
+    const savedPolicies = await TeamRolePolicy.find().lean()
+    const policyByRole = new Map(savedPolicies.map((policy) => [policy.role, policy.permissions]))
+    const rolePermissions = Object.fromEntries(ROLES.map((role) => [
+      role,
+      getEffectivePermissions({
+        role,
+        permissionOverrides: [],
+        rolePermissionOverrides: policyByRole.get(role) || [],
+      }),
+    ]))
+
+    return res.status(200).json({
+      roles: [
+        { id: "owner", label: "Owner", description: "Full access to all dashboard features and system configurations." },
+        { id: "editor", label: "Editor", description: "Create, edit, and manage website content, blogs, courses, and media." },
+        { id: "viewer", label: "Viewer", description: "View dashboard information, content, and authorized reports without modifying anything." },
+      ],
+      permissions: PERMISSION_CATALOG,
+      editablePermissions: Object.fromEntries(
+        ROLES
+          .filter((role) => role !== "owner")
+          .map((role) => [role, editablePermissionsForRole(role)]),
+      ),
+      rolePermissions,
+      firebaseCustomClaimAllowlist: getFirebaseCustomClaimAllowlist(),
+      firebaseClaimsAreAppAuthorization: false,
+    })
+  } catch (error) {
+    return respondToError(res, error, "Unable to load team configuration")
+  }
+}
+
+export const updateTeamRolePolicy = async (req, res) => {
+  if (normalizeRole(req.user?.role) !== "owner") {
+    return res.status(403).json({ error: "Only an Owner can edit role permissions" })
+  }
+
+  const { role } = req.params
+  if (!ROLES.includes(role) || role === "owner") {
+    return res.status(400).json({ error: "Only Editor and Viewer role permissions can be changed" })
+  }
+
+  const validated = validatePermissionOverrides(role, req.body?.permissions)
+  if (validated.error) return res.status(400).json({ error: validated.error })
+
+  try {
+    const policy = await withTransaction(async (session) => {
+      const query = TeamRolePolicy.findOne({ role })
+      const existing = await withSession(query, session)
+      const previousPermissions = existing?.permissions || []
+      const permissions = cleanPermissionOverrides(validated.value)
+
+      const updated = existing || new TeamRolePolicy({ role })
+      updated.permissions = permissions
+      await updated.save(sessionOptions(session))
+      await writeAudit(session, {
+        actor: req.user._id,
+        action: "team.role_permissions_changed",
+        details: { role, previousPermissions, permissions },
+      })
+      return updated
+    })
+
+    return res.status(200).json({
+      role,
+      permissions: policy.permissions,
+      effectivePermissions: getEffectivePermissions({
+        role,
+        permissionOverrides: [],
+        rolePermissionOverrides: policy.permissions,
+      }),
+    })
+  } catch (error) {
+    return respondToError(res, error, "Unable to update role permissions")
+  }
 }
 
 export const getTeamMembers = async (req, res) => {
   try {
-    const [users, postCounts] = await Promise.all([
+    const [users, postCounts, rolePolicies] = await Promise.all([
       User.find().select("-password -firebaseUid").sort({ createdAt: -1, _id: -1 }).lean(),
       Post.aggregate([{ $group: { _id: "$author", count: { $sum: 1 } } }]),
+      TeamRolePolicy.find().lean(),
     ])
     const countsByUserId = new Map(postCounts.map(({ _id, count }) => [String(_id), count]))
+    const policyByRole = new Map(rolePolicies.map((policy) => [policy.role, policy.permissions]))
     const canManageRoles = normalizeRole(req.user.role) === "owner"
     const members = users.map((user) => {
       user.postCount = countsByUserId.get(String(user._id)) || 0
+      user.rolePermissionOverrides = policyByRole.get(normalizeRole(user.role)) || []
       return memberResponse(user, { includePermissions: canManageRoles })
     })
     return res.status(200).json(members)
@@ -135,7 +242,7 @@ export const getTeamMember = async (req, res) => {
   try {
     const user = await findTeamMember(req.params.userId)
     const canManageRoles = normalizeRole(req.user.role) === "owner"
-    const safeUser = user.toObject()
+    const safeUser = await withRolePolicy(user)
     safeUser.postCount = await Post.countDocuments({ author: user._id })
     return res.status(200).json(memberResponse(safeUser, {
       includePermissions: canManageRoles,
@@ -143,6 +250,57 @@ export const getTeamMember = async (req, res) => {
     }))
   } catch (error) {
     return respondToError(res, error, "Unable to load team member")
+  }
+}
+
+export const updateTeamMemberProfile = async (req, res) => {
+  if (normalizeRole(req.user?.role) !== "owner") {
+    return res.status(403).json({ error: "Only an Owner can edit team member details" })
+  }
+
+  const fullName = typeof req.body?.fullName === "string" ? req.body.fullName.trim() : ""
+  const email = typeof req.body?.email === "string" ? req.body.email.trim().toLowerCase() : ""
+  if (!fullName || fullName.length > 120 || !emailPattern.test(email) || email.length > 254) {
+    return res.status(400).json({ error: "Enter a name and a valid email address" })
+  }
+
+  try {
+    const updatedUser = await withTransaction(async (session) => {
+      const user = await findTeamMember(req.params.userId, session)
+      const emailQuery = User.findOne({
+        email,
+        _id: { $ne: user._id },
+      })
+      if (await withSession(emailQuery, session)) {
+        throw httpError(409, "That email address is already in use")
+      }
+
+      const previousDetails = { fullName: user.fullName, email: user.email }
+      user.fullName = fullName
+      user.email = email
+      await user.save(sessionOptions(session))
+      await writeAudit(session, {
+        actor: req.user._id,
+        targetUser: user._id,
+        action: "team.member_details_changed",
+        details: {
+          previousDetails,
+          fullName,
+          email,
+        },
+      })
+      return user
+    })
+
+    return res.status(200).json(memberResponse(await withRolePolicy(updatedUser), {
+      includePermissions: true,
+      includeFirebase: true,
+    }))
+  } catch (error) {
+    if (error?.code === 11000) {
+      return res.status(409).json({ error: "That email address is already in use" })
+    }
+    return respondToError(res, error, "Unable to update team member details")
   }
 }
 
@@ -164,7 +322,7 @@ export const updateTeamMemberRole = async (req, res) => {
 
       user.role = role
       user.permissionOverrides = []
-      await user.save({ session })
+      await user.save(sessionOptions(session))
       await writeAudit(session, {
         actor: req.user._id,
         targetUser: user._id,
@@ -173,7 +331,7 @@ export const updateTeamMemberRole = async (req, res) => {
       })
       return user
     })
-    return res.status(200).json(memberResponse(updatedUser.toObject(), {
+    return res.status(200).json(memberResponse(await withRolePolicy(updatedUser), {
       includePermissions: true,
       includeFirebase: true,
     }))
@@ -202,7 +360,7 @@ export const updateTeamMemberPermissions = async (req, res) => {
 
       const previousPermissions = cleanPermissionOverrides(user.permissionOverrides || [])
       user.permissionOverrides = cleanPermissionOverrides(validated.value)
-      await user.save({ session })
+      await user.save(sessionOptions(session))
       await writeAudit(session, {
         actor: req.user._id,
         targetUser: user._id,
@@ -215,7 +373,7 @@ export const updateTeamMemberPermissions = async (req, res) => {
       })
       return user
     })
-    return res.status(200).json(memberResponse(result.toObject(), {
+    return res.status(200).json(memberResponse(await withRolePolicy(result), {
       includePermissions: true,
       includeFirebase: true,
     }))
@@ -243,7 +401,7 @@ export const updateTeamMemberStatus = async (req, res) => {
       }
       const previousStatus = user.isActive !== false
       user.isActive = req.body.isActive
-      await user.save({ session })
+      await user.save(sessionOptions(session))
       if (previousStatus !== user.isActive) {
         await writeAudit(session, {
           actor: req.user._id,
@@ -254,7 +412,7 @@ export const updateTeamMemberStatus = async (req, res) => {
       }
       return user
     })
-    return res.status(200).json(memberResponse(updatedUser.toObject(), {
+    return res.status(200).json(memberResponse(await withRolePolicy(updatedUser), {
       includePermissions: true,
       includeFirebase: true,
     }))
@@ -277,9 +435,9 @@ export const removeTeamMember = async (req, res) => {
       if (normalizeRole(user.role) === "owner") {
         await ensureAnotherActiveOwner(session, user._id)
       }
-      const posts = await Post.find({ author: user._id }).select("image").session(session)
-      await Post.deleteMany({ author: user._id }, { session })
-      await user.deleteOne({ session })
+      const posts = await withSession(Post.find({ author: user._id }).select("image"), session)
+      await Post.deleteMany({ author: user._id }, sessionOptions(session))
+      await user.deleteOne(sessionOptions(session))
       await writeAudit(session, {
         actor: req.user._id,
         targetUser: user._id,
@@ -334,9 +492,9 @@ export const createTeamInvitation = async (req, res) => {
       await TeamInvitation.updateMany(
         { email, status: "pending", expiresAt: { $lte: new Date() } },
         { $set: { status: "expired" } },
-        { session },
+        sessionOptions(session),
       )
-      const existing = await TeamInvitation.findOne({ email, status: "pending" }).session(session)
+      const existing = await withSession(TeamInvitation.findOne({ email, status: "pending" }), session)
       if (existing) throw httpError(409, "A pending invitation already exists for this email")
 
       const [created] = await TeamInvitation.create([{
@@ -346,7 +504,7 @@ export const createTeamInvitation = async (req, res) => {
         permissionOverrides: cleanPermissionOverrides(permissions),
         createdBy: req.user._id,
         expiresAt,
-      }], { session })
+      }], sessionOptions(session))
       await writeAudit(session, {
         actor: req.user._id,
         action: "team.invitation_created",
@@ -405,7 +563,7 @@ export const revokeTeamInvitation = async (req, res) => {
       const updated = await TeamInvitation.findOneAndUpdate(
         { _id: req.params.invitationId, status: "pending" },
         { $set: { status: "revoked", revokedAt: new Date() } },
-        { new: true, session },
+        sessionOptions(session, { new: true }),
       )
       if (!updated) throw httpError(404, "Pending invitation not found")
       await writeAudit(session, {
@@ -430,11 +588,12 @@ export const acceptTeamInvitation = async (req, res) => {
   const tokenHash = createHash("sha256").update(token).digest("hex")
   try {
     const acceptedUser = await withTransaction(async (session) => {
-      const invitation = await TeamInvitation.findOne({
+      const invitationQuery = TeamInvitation.findOne({
         tokenHash,
         status: "pending",
         expiresAt: { $gt: new Date() },
-      }).session(session)
+      })
+      const invitation = await withSession(invitationQuery, session)
       if (!invitation) throw httpError(410, "This invitation is invalid, expired, or already used")
 
       const user = await findTeamMember(req.user._id, session)
@@ -446,12 +605,12 @@ export const acceptTeamInvitation = async (req, res) => {
       const previousRole = normalizeRole(user.role)
       user.role = invitation.role
       user.permissionOverrides = cleanPermissionOverrides(invitation.permissionOverrides || [])
-      await user.save({ session })
+      await user.save(sessionOptions(session))
 
       invitation.status = "accepted"
       invitation.acceptedBy = user._id
       invitation.acceptedAt = new Date()
-      await invitation.save({ session })
+      await invitation.save(sessionOptions(session))
       await writeAudit(session, {
         actor: user._id,
         targetUser: user._id,
@@ -463,7 +622,7 @@ export const acceptTeamInvitation = async (req, res) => {
 
     return res.status(200).json({
       message: "Invitation accepted",
-      user: memberResponse(acceptedUser.toObject(), { includePermissions: true }),
+      user: memberResponse(await withRolePolicy(acceptedUser), { includePermissions: true }),
     })
   } catch (error) {
     if (error.status === 410) {
@@ -519,7 +678,7 @@ export const updateFirebaseCustomClaims = async (req, res) => {
         const freshUser = await findTeamMember(user._id, session)
         const before = freshUser.firebaseCustomClaims || []
         freshUser.firebaseCustomClaims = claims
-        await freshUser.save({ session })
+        await freshUser.save(sessionOptions(session))
         await writeAudit(session, {
           actor: req.user._id,
           targetUser: freshUser._id,
@@ -528,7 +687,7 @@ export const updateFirebaseCustomClaims = async (req, res) => {
         })
         return freshUser
       })
-      return res.status(200).json(memberResponse(updatedUser.toObject(), {
+      return res.status(200).json(memberResponse(await withRolePolicy(updatedUser), {
         includePermissions: true,
         includeFirebase: true,
       }))

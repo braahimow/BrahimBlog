@@ -4,7 +4,7 @@ import { selectCurrentUser } from "../../redux/UserSlice"
 import { hasPermission } from "../../utils/permissions"
 
 const adminTabs = [
-  { to: "/admin/users", label: "Manage users", resource: "users", action: "read" },
+  { to: "/admin/team", label: "Team & Permissions", resource: "roles", action: "manage" },
   { to: "/admin/posts", label: "Posts", resource: "blogs", action: "read" },
   { to: "/admin/courses", label: "Courses", resource: "courses", action: "read" },
 ]

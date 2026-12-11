@@ -1,5 +1,6 @@
 import User from "../models/user.model.js";
 import Post from "../models/post.model.js";
+import TeamRolePolicy from "../models/teamRolePolicy.model.js";
 import bcrypt from "bcryptjs"; 
 import {v2 as cloudinary} from "cloudinary";
 import { generateTokenAndSetCookie } from "../utils/generateTokenAndSetCookie.js";
@@ -7,18 +8,29 @@ import { deleteCloudinaryImage } from "../utils/cloudinaryImage.js";
 import { verifyGoogleIdToken } from "../utils/firebaseAdmin.js";
 import { getEffectivePermissions, normalizeRole } from "../utils/permissions.js"
 
-const publicUser = (user) => ({
-  _id: user._id,
-  fullName: user.fullName,
-  username: user.username,
-  email: user.email,
-  profileImage: user.profileImage || "",
-  role: normalizeRole(user.role),
-  permissionOverrides: user.permissionOverrides || [],
-  permissions: getEffectivePermissions(user),
-  isActive: user.isActive !== false,
-  hasPassword: Boolean(user.password),
-})
+const publicUser = async (user) => {
+  const role = normalizeRole(user.role)
+  const rolePolicy = role === "owner"
+    ? null
+    : await TeamRolePolicy.findOne({ role }).select("permissions").lean()
+  const permissionUser = {
+    ...(typeof user.toObject === "function" ? user.toObject() : user),
+    rolePermissionOverrides: rolePolicy?.permissions || [],
+  }
+
+  return {
+    _id: user._id,
+    fullName: user.fullName,
+    username: user.username,
+    email: user.email,
+    profileImage: user.profileImage || "",
+    role,
+    permissionOverrides: user.permissionOverrides || [],
+    permissions: getEffectivePermissions(permissionUser),
+    isActive: user.isActive !== false,
+    hasPassword: Boolean(user.password),
+  }
+}
 
 const makeGoogleUsername = async (email) => {
   const base = email.split("@")[0].toLowerCase().replace(/[^a-z0-9._-]/g, "").slice(0, 24) || "googleuser"
@@ -96,7 +108,7 @@ export const register = async (req, res) =>{
           newUser.lastActiveAt = new Date()
           await newUser.save()
           generateTokenAndSetCookie(newUser._id, res)
-          return res.status(201).json(publicUser(newUser))
+          return res.status(201).json(await publicUser(newUser))
         }else{
           return res.status(400).json({
             error:"Invalid User Data"
@@ -141,7 +153,7 @@ export const login = async (req, res) =>{
     user.lastActiveAt = new Date()
     await user.save()
     const accessToken = generateTokenAndSetCookie(user._id, res);
-    const response = publicUser(user);
+    const response = await publicUser(user);
     if (req.query.includeToken === "true") {
       response.accessToken = accessToken;
     }
@@ -202,7 +214,7 @@ export const googleLogin = async (req, res) => {
     user.lastActiveAt = new Date()
     await user.save()
     generateTokenAndSetCookie(user._id, res)
-    return res.status(200).json(publicUser(user))
+    return res.status(200).json(await publicUser(user))
   } catch (error) {
     if (error.code === "firebase-admin/invalid-credentials") {
       console.error(`Firebase Admin credentials are invalid: ${error.message}`)
@@ -235,8 +247,8 @@ export const logout = (req, res)=>{
   }
 }
 
-export const getMe = (req, res) => {
-  return res.status(200).json(publicUser(req.user))
+export const getMe = async (req, res) => {
+  return res.status(200).json(await publicUser(req.user))
 }
 
 export const updateProfile = async (req, res) => {
@@ -293,7 +305,7 @@ export const updateProfile = async (req, res) => {
       await deleteCloudinaryImage(previousProfileImage)
     }
 
-    return res.status(200).json(publicUser(user))
+    return res.status(200).json(await publicUser(user))
   } catch (error) {
     if (error.code === 11000) {
       return res.status(409).json({ error: "That email address is already in use" })

@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { useDispatch } from "react-redux"
-import { Link, useNavigate } from "react-router-dom"
+import { Link, useLocation, useNavigate } from "react-router-dom"
 import GoogleAuthButton from "../components/GoogleAuthButton"
 import { readAuthResponse } from "../utils/authResponse"
 import {
@@ -22,6 +22,7 @@ const SignUp = () => {
   const [error, setError] = useState("")
   const [isSubmitting, setIsSubmitting] = useState(false)
   const navigate = useNavigate()
+  const location = useLocation()
   const dispatch = useDispatch()
 
   const handleChange = (event) => {
@@ -61,7 +62,10 @@ const SignUp = () => {
       )
 
       dispatch(setUser(result))
-      navigate("/dashboard")
+      const returnTo = location.state?.returnTo
+      navigate(typeof returnTo === "string" && returnTo.startsWith("/") && !returnTo.startsWith("//")
+        ? returnTo
+        : "/dashboard", { replace: true })
     } catch (requestError) {
       const message =
         requestError instanceof TypeError

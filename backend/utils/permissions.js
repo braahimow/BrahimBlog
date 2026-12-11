@@ -17,9 +17,6 @@ export const PERMISSION_CATALOG = {
 
 const OWNER_ONLY_RESOURCES = new Set([
   "roles",
-  "settings",
-  "payments",
-  "integrations",
   "security",
   "ownership",
 ])
@@ -60,6 +57,11 @@ export const canPermission = (user, resource, action) => {
     item.resource === resource && item.action === action,
   )
   if (override) return override.allowed === true
+
+  const roleOverride = user?.rolePermissionOverrides?.find((item) =>
+    item.resource === resource && item.action === action,
+  )
+  if (roleOverride) return roleOverride.allowed === true
 
   return ROLE_DEFAULTS[role]?.[resource]?.includes(action) || false
 }
