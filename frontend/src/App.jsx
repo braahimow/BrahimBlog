@@ -19,7 +19,6 @@ import SignUp from "./pages/SignUp"
 import ServiceDetail from "./pages/ServiceDetail"
 
 const Profile = lazy(() => import("./pages/Profile"))
-const AdminUsers = lazy(() => import("./pages/Dashboard/Users"))
 const Team = lazy(() => import("./pages/Dashboard/Team"))
 const AdminPosts = lazy(() => import("./pages/Dashboard/Posts"))
 const AdminCourses = lazy(() => import("./pages/Dashboard/Courses"))
@@ -44,16 +43,7 @@ const App = () => {
           <Route path="/signin" element={<SignIn />} />
           <Route path="/signup" element={<SignUp />} />
           <Route path="/dashboard" element={<Dashboard />} />
-          <Route
-            path="/admin/users"
-            element={(
-              <AdminRoute>
-                <Suspense fallback={<main className="px-4 py-10 text-sm text-slate-500">Loading admin tools...</main>}>
-                  <AdminUsers />
-                </Suspense>
-              </AdminRoute>
-            )}
-          />
+          <Route path="/admin/users" element={<Navigate to="/admin/team" replace />} />
           <Route
             path="/admin/team"
             element={(

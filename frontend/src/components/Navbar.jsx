@@ -2,7 +2,6 @@ import { useState } from "react"
 import { Link, NavLink } from "react-router-dom"
 import { useSelector } from "react-redux"
 import { selectCurrentUser } from "../redux/UserSlice"
-import { hasPermission } from "../utils/permissions"
 
 const links = [
   { label: "Home", to: "/" },
@@ -18,11 +17,9 @@ const Navbar = () => {
   const user = useSelector(selectCurrentUser)
   const actionTo = user ? "/dashboard" : "/signup"
   const actionLabel = user ? "Dashboard" : "Join the community"
-  const userAdmin = hasPermission(user, "users", "read")
   const navLinks = [
     ...links,
     ...(user ? [{ label: "My courses", to: "/my-courses" }] : []),
-    ...(userAdmin ? [{ label: "Manage users", to: "/admin/users" }] : []),
   ]
 
   const closeMenu = () => setMenuOpen(false)
