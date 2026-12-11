@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 @theme {
   --color-brand-primary: #086288;
   --color-brand-secondary: #4d8dba;
@@ -10,11 +12,28 @@
 :root {
   font-family: "Poppins", sans-serif;
   color: var(--color-brand-primary);
+  color-scheme: light;
+  --theme-page: color-mix(in srgb, var(--color-brand-cream) 22%, white);
+  --theme-surface: #ffffff;
+  --theme-text: #183f3b;
+  --theme-muted: #52756c;
+  --theme-border: #d9e2dc;
   background: color-mix(in srgb, var(--color-brand-cream) 22%, white);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --theme-page: #10191e;
+  --theme-surface: #19252b;
+  --theme-text: #e6eef2;
+  --theme-muted: #a7b6be;
+  --theme-border: #34434b;
+  color: var(--theme-text);
+  background: var(--theme-page);
 }
 
 * {
@@ -37,7 +56,187 @@ body {
       color-mix(in srgb, var(--color-brand-sky) 42%, transparent),
       transparent 58%
     ),
-    color-mix(in srgb, var(--color-brand-cream) 22%, white);
+    var(--theme-page);
+  color: var(--theme-text);
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+html[data-theme="dark"] body {
+  background:
+    radial-gradient(
+      ellipse at 50% -18rem,
+      color-mix(in srgb, var(--color-brand-primary) 38%, transparent),
+      transparent 58%
+    ),
+    var(--theme-page);
+}
+
+html[data-theme="dark"] .navbar-shell {
+  border-color: rgb(148 163 184 / 22%);
+  background-color: rgb(25 37 43 / 94%);
+  box-shadow: 0 12px 40px -24px rgb(0 0 0 / 75%);
+}
+
+html[data-theme="dark"] :is(
+  [class~="bg-white"],
+  [class~="bg-white/90"],
+  [class~="bg-white/85"],
+  [class~="bg-white/80"],
+  [class~="bg-white/75"],
+  [class~="bg-white/70"]
+) {
+  background-color: var(--theme-surface) !important;
+}
+
+html[data-theme="dark"] :is(
+  [class~="bg-slate-50"],
+  [class~="bg-slate-100"],
+  [class~="bg-slate-200"],
+  [class~="bg-gray-50"],
+  [class~="bg-gray-100"],
+  [class~="bg-gray-200"]
+) {
+  background-color: #243139 !important;
+}
+
+html[data-theme="dark"] :is(
+  [class~="text-slate-900"],
+  [class~="text-slate-800"],
+  [class~="text-gray-900"],
+  [class~="text-gray-800"],
+  [class~="text-brand-primary"]
+) {
+  color: #e6eef2 !important;
+}
+
+html[data-theme="dark"] :is(
+  [class~="text-slate-700"],
+  [class~="text-slate-600"],
+  [class~="text-slate-500"],
+  [class~="text-gray-700"],
+  [class~="text-gray-600"],
+  [class~="text-gray-500"]
+) {
+  color: #a7b6be !important;
+}
+
+html[data-theme="dark"] :is(
+  [class~="border-slate-100"],
+  [class~="border-slate-200"],
+  [class~="border-slate-300"],
+  [class~="border-gray-100"],
+  [class~="border-gray-200"],
+  [class~="border-gray-300"]
+) {
+  border-color: var(--theme-border) !important;
+}
+
+html[data-theme="dark"] :is(
+  [class~="bg-[#eaf4fb]"],
+  [class~="bg-[#eaf5f3]"],
+  [class~="bg-[#fff4e8]"],
+  [class~="bg-[#e8f2eb]"],
+  [class~="bg-[#e8eee9]"],
+  [class~="bg-[#edf1ed]"],
+  [class~="bg-[#dcefe5]"],
+  [class~="bg-[#f7f9f6]"],
+  [class~="bg-[#f9e3dc]"],
+  [class~="bg-[#dfe8e1]"]
+) {
+  background-color: #243139 !important;
+}
+
+html[data-theme="dark"] :is(
+  [class~="text-[#183f3b]"],
+  [class~="text-[#405b53]"],
+  [class~="text-[#52756c]"],
+  [class~="text-[#648078]"],
+  [class~="text-[#79938a]"]
+) {
+  color: #c4d0d5 !important;
+}
+
+html[data-theme="dark"] :is(
+  [class~="text-[#1d6b58]"],
+  [class~="text-[#26796d]"],
+  [class~="text-[#086288]"]
+) {
+  color: #79c4a8 !important;
+}
+
+html[data-theme="dark"] :is(
+  [class~="text-[#9b422f]"],
+  [class~="text-[#b35038]"]
+) {
+  color: #ff9a86 !important;
+}
+
+html[data-theme="dark"] :is(
+  [class~="border-[#d9e2dc]"],
+  [class~="border-[#e5d8d1]"],
+  [class~="border-[#e2e8e3]"]
+) {
+  border-color: var(--theme-border) !important;
+}
+
+html[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]),
+html[data-theme="dark"] textarea,
+html[data-theme="dark"] select {
+  border-color: var(--theme-border);
+  background-color: var(--theme-surface);
+  color: var(--theme-text);
+}
+
+html[data-theme="dark"] .rich-editor-shell {
+  border-color: var(--theme-border);
+  background: var(--theme-surface);
+}
+
+html[data-theme="dark"] .rich-editor-toolbar {
+  border-color: var(--theme-border);
+  background: #202e35;
+}
+
+html[data-theme="dark"] .rich-editor-button {
+  color: #b6c5cc;
+}
+
+html[data-theme="dark"] .rich-editor-button:hover:not(:disabled),
+html[data-theme="dark"] .rich-editor-button.is-active {
+  background: #30464f;
+  color: #e6eef2;
+}
+
+html[data-theme="dark"] .rich-editor-divider {
+  background: var(--theme-border);
+}
+
+html[data-theme="dark"] .rich-editor-shell .tiptap,
+html[data-theme="dark"] .blog-post-content p,
+html[data-theme="dark"] .blog-post-content ul,
+html[data-theme="dark"] .blog-post-content ol {
+  color: #c4d0d5;
+}
+
+html[data-theme="dark"] .blog-post-content h2,
+html[data-theme="dark"] .blog-post-content h3 {
+  color: #e6eef2;
+}
+
+html[data-theme="dark"] .blog-post-content code {
+  background: #283a42;
+  color: #e6eef2;
+}
+
+html[data-theme="dark"] .post-rich-preview blockquote,
+html[data-theme="dark"] .blog-post-content blockquote {
+  color: #b6c5cc;
+}
+
+html[data-theme="dark"] .post-rich-preview a,
+html[data-theme="dark"] .rich-editor-shell .tiptap a,
+html[data-theme="dark"] .blog-post-content a {
+  color: #79c4a8;
 }
 
 button,

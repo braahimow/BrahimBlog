@@ -15,8 +15,10 @@ import {
   FiPlus,
   FiRefreshCw,
   FiUser,
+  FiUsers,
 } from "react-icons/fi"
 import { clearUser, selectCurrentUser } from "../redux/UserSlice"
+import { hasPermission } from "../utils/permissions"
 import { courses, courseCategories } from "../data/courses"
 import { services } from "../data/services"
 
@@ -51,6 +53,7 @@ const Dashboard = () => {
   const [currentTime, setCurrentTime] = useState(() => new Date())
   const firstName = user?.fullName?.trim().split(/\s+/)[0] || user?.username || "Writer"
   const greeting = getGreeting(currentTime)
+  const canManageTeam = hasPermission(user, "roles", "manage")
 
   useEffect(() => {
     const timer = window.setInterval(() => setCurrentTime(new Date()), 60_000)
@@ -207,6 +210,15 @@ const Dashboard = () => {
             <FiBookOpen aria-hidden="true" className="size-4 text-[#1d6b58]" />
             My courses
           </Link>
+          {canManageTeam && (
+            <Link
+              to="/admin/team"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[#d9e2dc] bg-white/70 px-3 text-sm font-semibold text-[#183f3b] transition-colors hover:border-[#1d6b58] hover:bg-[#e8f2eb]"
+            >
+              <FiUsers aria-hidden="true" className="size-4 text-[#1d6b58]" />
+              Team &amp; permissions
+            </Link>
+          )}
           {user?.role === "admin" && (
             <Link
               to="/admin/courses"

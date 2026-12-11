@@ -14,20 +14,24 @@ const links = [
 
 const Navbar = () => {
   const [menuOpen, setMenuOpen] = useState(false)
+  const [theme, setTheme] = useState(() => document.documentElement.dataset.theme || "light")
   const user = useSelector(selectCurrentUser)
   const actionTo = user ? "/dashboard" : "/signup"
   const actionLabel = user ? "Dashboard" : "Join the community"
-  const teamAdmin = hasPermission(user, "roles", "manage")
   const userAdmin = hasPermission(user, "users", "read")
   const navLinks = [
     ...links,
     ...(user ? [{ label: "My courses", to: "/my-courses" }] : []),
-    ...(teamAdmin
-      ? [{ label: "Team & Permissions", to: "/admin/team" }]
-      : userAdmin ? [{ label: "Manage users", to: "/admin/users" }] : []),
+    ...(userAdmin ? [{ label: "Manage users", to: "/admin/users" }] : []),
   ]
 
   const closeMenu = () => setMenuOpen(false)
+  const toggleTheme = () => {
+    const nextTheme = theme === "dark" ? "light" : "dark"
+    document.documentElement.dataset.theme = nextTheme
+    localStorage.setItem("website-theme", nextTheme)
+    setTheme(nextTheme)
+  }
 
   return (
     <header className="sticky top-0 z-50 px-4 pt-4 sm:px-6">
@@ -90,6 +94,26 @@ const Navbar = () => {
               </svg>
             </Link>
           </div>
+
+          <button
+            type="button"
+            onClick={toggleTheme}
+            className="flex size-10 items-center justify-center rounded-xl text-brand-primary transition-colors hover:bg-brand-sky/25"
+            aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
+            aria-pressed={theme === "dark"}
+            title={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
+          >
+            {theme === "dark" ? (
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="size-5">
+                <circle cx="12" cy="12" r="4" stroke="currentColor" strokeWidth="1.7" />
+                <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+              </svg>
+            ) : (
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="size-5">
+                <path d="M20.2 15.4A8.3 8.3 0 0 1 8.6 3.8 8.5 8.5 0 1 0 20.2 15.4Z" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            )}
+          </button>
 
           <button
             type="button"

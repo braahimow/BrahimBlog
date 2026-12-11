@@ -6,6 +6,13 @@ import './index.css'
 import App from './App.jsx'
 import store from './redux/api/Store.js'
 
+const savedTheme = localStorage.getItem('website-theme')
+const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
+document.documentElement.dataset.theme =
+  savedTheme === 'dark' || savedTheme === 'light'
+    ? savedTheme
+    : systemPrefersDark ? 'dark' : 'light'
+
 const [brandPrimary, brandSecondary, brandSky, brandCream] =
   import.meta.env.MY_COLOR_PLATE
 const root = document.documentElement
