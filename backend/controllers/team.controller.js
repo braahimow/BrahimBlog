@@ -42,8 +42,11 @@ const withTransaction = async (operation) => {
       })
       return result
     } catch (error) {
-      if (error.code !== 20
-        && !error.message.includes("Transaction numbers are only allowed on a replica set member or mongos")) {
+      const message = error?.message || ""
+      const transactionUnavailable = error?.code === 20
+        || message.includes("Transaction numbers are only allowed on a replica set member or mongos")
+        || message.includes("This MongoDB deployment does not support retryable writes")
+      if (!transactionUnavailable) {
         throw error
       }
 
