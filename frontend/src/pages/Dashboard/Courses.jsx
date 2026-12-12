@@ -35,7 +35,9 @@ const Courses = () => {
   const [editorCourse, setEditorCourse] = useState(null)
   const [isCreating, setIsCreating] = useState(false)
   const [reloadKey, setReloadKey] = useState(0)
-  const pendingEnrollments = enrollments.filter((enrollment) => enrollment.status === "pending")
+  const pendingEnrollments = enrollments.filter((enrollment) =>
+    enrollment.status === "pending" && enrollment.paymentProvider !== "stripe",
+  )
 
   useEffect(() => {
     const controller = new AbortController()
@@ -200,7 +202,7 @@ const Courses = () => {
             <p className="text-xs font-semibold uppercase tracking-[0.17em] text-brand-secondary">Administration</p>
             <h1 className="mt-2 text-3xl font-semibold tracking-tight text-brand-primary sm:text-4xl">Manage courses</h1>
             <p className="mt-2 text-sm leading-6 text-slate-500">
-              Build course content, publish learning paths, and review manual enrollment requests.
+              Build course content, publish learning paths, and track payments and enrollment requests.
             </p>
           </div>
           {!isLoading && !error && (
@@ -291,7 +293,7 @@ const Courses = () => {
                   <h2 id="enrollments-heading" className="inline-flex items-center gap-2 text-xl font-semibold text-brand-primary">
                     <FiUsers aria-hidden="true" className="size-5" /> Enrollment requests
                   </h2>
-                  <p className="mt-1 text-sm text-slate-500">Review payment references and approve or reject learner access.</p>
+                  <p className="mt-1 text-sm text-slate-500">Stripe payments approve access automatically; review manual payment requests here.</p>
                 </div>
                 {!isLoading && <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800">{pendingEnrollments.length} pending</span>}
               </div>
@@ -310,10 +312,20 @@ const Courses = () => {
                           <span className="text-xs text-slate-500">{enrollment.user?.fullName || enrollment.user?.username || "Learner"} · {enrollment.user?.email || "No email"}</span>
                         </div>
                         <h3 className="mt-2 font-semibold text-brand-primary">{enrollment.course?.title || "Course"}</h3>
-                        <p className="mt-1 text-sm text-slate-600">Payment reference: {enrollment.paymentReference || "Not provided"}</p>
+                        <p className="mt-1 text-sm text-slate-600">
+                          {enrollment.paymentProvider === "stripe"
+                            ? enrollment.amountPaidUsd !== null
+                              ? `Paid with Stripe · $${Number(enrollment.amountPaidUsd).toFixed(2)} ${enrollment.currency || "USD"}`
+                              : enrollment.status === "rejected"
+                                ? "Stripe checkout was not completed"
+                                : "Stripe checkout started; awaiting payment"
+                            : enrollment.paymentProvider === "free"
+                              ? "Free enrollment"
+                              : `Manual payment reference: ${enrollment.paymentReference || "Not provided"}`}
+                        </p>
                         {enrollment.paymentNote && <p className="mt-1 text-sm text-slate-500">{enrollment.paymentNote}</p>}
                       </div>
-                      {enrollment.status === "pending" && (
+                      {enrollment.status === "pending" && enrollment.paymentProvider !== "stripe" && (
                         <div className="flex shrink-0 gap-2">
                           <button type="button" disabled={Boolean(updatingEnrollmentId)} onClick={() => handleEnrollmentStatus(enrollment, "approved")} className="inline-flex min-h-9 items-center gap-2 rounded-lg bg-emerald-700 px-3 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-60">
                             <FiCheck aria-hidden="true" className="size-4" />

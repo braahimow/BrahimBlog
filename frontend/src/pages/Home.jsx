@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { Link, useLocation } from "react-router-dom"
+import { Link } from "react-router-dom"
 import DOMPurify from "dompurify"
 import { FiArrowRight, FiArrowUpRight, FiImage, FiPlus, FiRefreshCw, FiSearch, FiX } from "react-icons/fi"
 import ProjectsSection from "../components/ProjectsSection"
@@ -21,7 +21,6 @@ const getDescription = (content) =>
     .trim()
 
 const Home = () => {
-  const location = useLocation()
   const [posts, setPosts] = useState([])
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState("")
@@ -64,15 +63,6 @@ const Home = () => {
     loadPosts()
     return () => controller.abort()
   }, [reloadKey])
-
-  useEffect(() => {
-    if (location.hash !== "#services" || isLoading) return undefined
-
-    const frame = window.requestAnimationFrame(() => {
-      document.getElementById("services")?.scrollIntoView({ block: "start" })
-    })
-    return () => window.cancelAnimationFrame(frame)
-  }, [location.hash, isLoading])
 
   return (
     <main className="px-4 pb-20 pt-9 sm:px-6 sm:pt-14">

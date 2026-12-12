@@ -186,8 +186,8 @@ const CourseEditor = ({ course, onSave, onCancel, isSaving }) => {
           <textarea className={fieldClass} rows={3} value={form.description} required maxLength={1200} onChange={(event) => updateField("description", event.target.value)} />
         </label>
         <label className={`${labelClass} sm:col-span-2`}>
-          Manual payment instructions
-          <textarea className={fieldClass} rows={3} value={form.paymentInstructions} maxLength={1200} onChange={(event) => updateField("paymentInstructions", event.target.value)} placeholder="Explain how learners should pay and submit a reference. Leave blank to direct them to Contact." />
+          Manual payment instructions (optional)
+          <textarea className={fieldClass} rows={3} value={form.paymentInstructions} maxLength={1200} onChange={(event) => updateField("paymentInstructions", event.target.value)} placeholder="Optional manual-payment instructions. Online checkout uses the website's Stripe configuration." />
         </label>
         {Number(form.priceUsd) > 0 && (
           <label className="flex items-start gap-2 text-sm leading-6 text-brand-primary sm:col-span-2">

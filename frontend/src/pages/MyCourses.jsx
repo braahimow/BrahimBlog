@@ -78,6 +78,8 @@ const MyCourses = () => {
               const completedCount = enrollment.completedLessons?.length ?? enrollment.progress?.completedLessons?.length ?? 0
               const progress = lessonsCount ? Math.min(100, Math.round((completedCount / lessonsCount) * 100)) : 0
               const isApproved = enrollment.status === "approved"
+              const canResumeStripe = ["pending", "rejected"].includes(enrollment.status)
+                && enrollment.paymentProvider === "stripe"
 
               return (
                 <article key={enrollment._id} className="rounded-2xl border border-brand-primary/10 bg-white/85 p-5 shadow-[0_12px_35px_-28px_rgba(8,98,136,0.35)] sm:p-6">
@@ -113,11 +115,22 @@ const MyCourses = () => {
                       </Link>
                     </>
                   ) : (
-                    <p className="mt-4 text-sm leading-6 text-slate-600">
-                      {enrollment.status === "pending"
-                        ? "Your enrollment is awaiting admin approval. You’ll be able to open the lessons once it is approved."
-                        : "This enrollment was not approved. Contact us or submit a new request from the course page."}
-                    </p>
+                    <>
+                      <p className="mt-4 text-sm leading-6 text-slate-600">
+                        {canResumeStripe
+                          ? enrollment.status === "pending"
+                            ? "Your Stripe checkout is not complete yet. Finish payment to unlock the course."
+                            : "The previous Stripe checkout was not completed. You can try paying again."
+                          : enrollment.status === "pending"
+                            ? "Your enrollment is awaiting admin approval. You’ll be able to open the lessons once it is approved."
+                            : "This enrollment was not approved. Contact us or submit a new request from the course page."}
+                      </p>
+                      {canResumeStripe && course.slug && (
+                        <Link to={`/courses/${course.slug}`} className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-xl border border-brand-primary/15 px-4 text-sm font-semibold text-brand-primary hover:bg-brand-sky/15">
+                          {enrollment.status === "pending" ? "Continue checkout" : "Try payment again"} <FiArrowRight aria-hidden="true" className="size-4" />
+                        </Link>
+                      )}
+                    </>
                   )}
                   {(enrollment.certificate?.certificateId || enrollment.certificate?.identifier) && (
                     <Link to={`/learn/${course.slug}`} className="ml-3 text-sm font-semibold text-brand-primary underline underline-offset-4 hover:text-brand-secondary">

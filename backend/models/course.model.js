@@ -72,9 +72,6 @@ courseSchema.pre("validate", function validatePublishingRequirements() {
   if (this.priceUsd > 0 && !this.pricingConfirmed) {
     this.invalidate("pricingConfirmed", "Confirm the course price and duration before publishing a paid course")
   }
-  if (this.priceUsd > 0 && !this.paymentInstructions?.trim()) {
-    this.invalidate("paymentInstructions", "Payment instructions are required before publishing a paid course")
-  }
 })
 
 const Course = mongoose.model("Course", courseSchema)

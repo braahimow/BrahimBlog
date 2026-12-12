@@ -65,8 +65,11 @@ const safeEnrollment = (enrollment) => {
     course,
     user,
     status: record.status,
+    paymentProvider: record.paymentProvider || "manual",
     paymentReference: record.paymentReference || "",
     paymentNote: record.paymentNote || "",
+    amountPaidUsd: record.amountPaidUsd ?? null,
+    currency: record.currency || "USD",
     completedLessons: record.completedLessons || [],
     quizAttempts: record.quizAttempts || [],
     quizResults: record.quizResults || [],
@@ -278,6 +281,7 @@ export const enrollInCourse = async (req, res) => {
     }
     if (enrollment) {
       enrollment.status = isFree ? "approved" : "pending"
+      enrollment.paymentProvider = isFree ? "free" : "manual"
       enrollment.paymentReference = paymentReference.trim()
       enrollment.paymentNote = paymentNote.trim()
       enrollment.completedLessons = []
@@ -298,6 +302,7 @@ export const enrollInCourse = async (req, res) => {
           user: req.user._id,
           course: course._id,
           status: isFree ? "approved" : "pending",
+          paymentProvider: isFree ? "free" : "manual",
           paymentReference: paymentReference.trim(),
           paymentNote: paymentNote.trim(),
         })
@@ -662,6 +667,9 @@ export const updateAdminEnrollmentStatus = async (req, res) => {
   try {
     const enrollment = await Enrollment.findById(req.params.enrollmentId)
     if (!enrollment) return res.status(404).json({ error: "Enrollment not found" })
+    if (enrollment.paymentProvider === "stripe") {
+      return res.status(409).json({ error: "Stripe enrollment status is managed automatically after payment confirmation." })
+    }
     enrollment.status = status
     await enrollment.save()
     await enrollment.populate([

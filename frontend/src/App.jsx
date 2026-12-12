@@ -25,6 +25,7 @@ const AdminCourses = lazy(() => import("./pages/Dashboard/Courses"))
 const MyCourses = lazy(() => import("./pages/MyCourses"))
 const LearnCourse = lazy(() => import("./pages/LearnCourse"))
 const AcceptInvitation = lazy(() => import("./pages/AcceptInvitation"))
+const PaymentSuccess = lazy(() => import("./pages/PaymentSuccess"))
 
 const App = () => {
   return (
@@ -39,6 +40,14 @@ const App = () => {
           <Route path="/contact" element={<Contact />} />
           <Route path="/courses" element={<Courses />} />
           <Route path="/courses/:slug" element={<CourseDetail />} />
+          <Route
+            path="/payment/success"
+            element={(
+              <Suspense fallback={<main className="px-4 py-10 text-sm text-slate-500">Confirming payment...</main>}>
+                <PaymentSuccess />
+              </Suspense>
+            )}
+          />
           <Route path="/services/:slug" element={<ServiceDetail />} />
           <Route path="/signin" element={<SignIn />} />
           <Route path="/signup" element={<SignUp />} />

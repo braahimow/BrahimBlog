@@ -229,6 +229,13 @@ const Dashboard = () => {
             </Link>
           )}
           <Link
+            to={services.length ? `/services/${services[0].slug}` : "/contact"}
+            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[#d9e2dc] bg-white/70 px-3 text-sm font-semibold text-[#183f3b] transition-colors hover:border-[#1d6b58] hover:bg-[#e8f2eb]"
+          >
+            <FiMonitor aria-hidden="true" className="size-4 text-[#1d6b58]" />
+            Services
+          </Link>
+          <Link
             to="/profile"
             className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[#d9e2dc] bg-white/70 px-3 text-sm font-semibold text-[#183f3b] transition-colors hover:border-[#1d6b58] hover:bg-[#e8f2eb]"
           >

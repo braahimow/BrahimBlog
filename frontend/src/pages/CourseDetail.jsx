@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react"
-import { Link, useNavigate, useParams } from "react-router-dom"
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom"
 import { useSelector } from "react-redux"
-import { FiArrowLeft, FiArrowRight, FiArrowUpRight, FiBookOpen, FiClock, FiLock } from "react-icons/fi"
+import { FiArrowLeft, FiArrowRight, FiArrowUpRight, FiBookOpen, FiClock } from "react-icons/fi"
 import CourseCard from "../components/CourseCard"
 import { courses as localCourses, decorateCourse } from "../data/courses"
 import { selectCurrentUser } from "../redux/UserSlice"
@@ -10,6 +10,7 @@ const CourseDetail = () => {
   const { slug } = useParams()
   const user = useSelector(selectCurrentUser)
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
   const [course, setCourse] = useState(null)
   const [relatedCourses, setRelatedCourses] = useState([])
   const [enrollment, setEnrollment] = useState(null)
@@ -144,6 +145,29 @@ const CourseDetail = () => {
     }
   }
 
+  const handleStripeCheckout = async () => {
+    if (!user) {
+      navigate("/signin", { state: { from: `/courses/${slug}` } })
+      return
+    }
+
+    setIsSubmitting(true)
+    setError("")
+    try {
+      const response = await fetch(`/api/payments/courses/${encodeURIComponent(slug)}/checkout`, {
+        method: "POST",
+        credentials: "include",
+      })
+      const result = await response.json()
+      if (!response.ok) throw new Error(result.error || "Secure checkout could not be started.")
+      if (!result.url) throw new Error("Stripe did not return a checkout link.")
+      window.location.assign(result.url)
+    } catch (requestError) {
+      setError(requestError.message || "Secure checkout could not be started.")
+      setIsSubmitting(false)
+    }
+  }
+
   if (isLoading) {
     return (
       <main className="px-4 py-10 sm:px-6">
@@ -170,10 +194,11 @@ const CourseDetail = () => {
 
   const CategoryIcon = course.categoryIcon
   const isApproved = enrollment?.status === "approved"
-  const isPending = enrollment?.status === "pending"
+  const isPending = enrollment?.status === "pending" && enrollment.paymentProvider !== "stripe"
   const isRejected = enrollment?.status === "rejected"
   const isFree = Number(course.priceUsd) === 0
   const canRequestPaidEnrollment = Boolean(course.paymentInstructions?.trim())
+  const checkoutCancelled = searchParams.get("checkout") === "cancelled"
   const enrollmentLink = `/contact?topic=${encodeURIComponent("Course enrollment")}&course=${encodeURIComponent(course.title)}`
 
   return (
@@ -190,6 +215,11 @@ const CourseDetail = () => {
         )}
         {error && <p role="alert" className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{error}</p>}
         {notice && <p role="status" className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{notice}</p>}
+        {checkoutCancelled && (
+          <p role="status" className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+            Stripe checkout was canceled. No new course payment was completed.
+          </p>
+        )}
 
         <section className="mt-5 grid overflow-hidden rounded-3xl border border-brand-primary/10 bg-white/85 shadow-[0_18px_55px_-38px_rgba(8,98,136,0.45)] lg:grid-cols-[minmax(0,1.25fr)_minmax(19rem,0.75fr)]">
           <div className={`relative flex min-h-72 flex-col justify-between overflow-hidden p-6 sm:min-h-96 sm:p-10 ${course.theme.background}`}>
@@ -246,24 +276,16 @@ const CourseDetail = () => {
                 </p>
               ) : isRejected ? (
                 <p className="mt-4 rounded-xl bg-red-50 p-3 text-sm leading-6 text-red-900">
-                  Your previous request was not approved. Review the instructions and submit a new request.
+                  {enrollment.paymentProvider === "stripe"
+                    ? "The previous Stripe checkout was not completed. You can try paying again."
+                    : "Your previous request was not approved. Review the instructions and submit a new request."}
                 </p>
               ) : (
                 <div className="mt-4 text-sm leading-6 text-slate-600">
                   {isFree ? (
                     <p>Enroll for free and start learning right away.</p>
-                  ) : course.paymentInstructions?.trim() ? (
-                    <>
-                      <p className="font-semibold text-brand-primary">Manual payment instructions</p>
-                      <p className="mt-1 whitespace-pre-wrap">{course.paymentInstructions}</p>
-                    </>
                   ) : (
-                    <p>
-                      Contact us for payment instructions before requesting enrollment.{" "}
-                      <Link to={enrollmentLink} className="font-semibold text-brand-primary underline underline-offset-4 hover:text-brand-secondary">
-                        Ask about this course
-                      </Link>
-                    </p>
+                    <p>Pay securely with Stripe Checkout. Your course access opens after Stripe confirms payment.</p>
                   )}
                 </div>
               )}
@@ -283,7 +305,7 @@ const CourseDetail = () => {
                   Configure this course <FiArrowUpRight aria-hidden="true" className="size-4" />
                 </Link>
               )
-            ) : (isFree || canRequestPaidEnrollment) ? (
+            ) : isFree ? (
               <form onSubmit={handleEnrollment} className="mt-6 space-y-3">
                 {!user ? (
                   <button type="submit" className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand-primary px-5 text-sm font-semibold text-white transition-colors hover:bg-brand-secondary">
@@ -291,48 +313,81 @@ const CourseDetail = () => {
                   </button>
                 ) : (
                   <>
-                    {!isFree && (
-                      <>
-                        <label className="block text-xs font-semibold text-brand-primary" htmlFor="payment-reference">
-                          Payment reference
-                          <input
-                            id="payment-reference"
-                            value={paymentReference}
-                            onChange={(event) => setPaymentReference(event.target.value)}
-                            required
-                            maxLength={120}
-                            className="mt-1 min-h-10 w-full rounded-lg border border-brand-primary/15 bg-white px-3 text-sm font-normal outline-none focus:border-brand-secondary focus:ring-2 focus:ring-brand-sky/30"
-                            placeholder="Reference or transaction ID"
-                          />
-                        </label>
-                        <label className="block text-xs font-semibold text-brand-primary" htmlFor="payment-note">
-                          Note (optional)
-                          <textarea
-                            id="payment-note"
-                            value={paymentNote}
-                            onChange={(event) => setPaymentNote(event.target.value)}
-                            maxLength={500}
-                            rows={2}
-                            className="mt-1 w-full rounded-lg border border-brand-primary/15 bg-white px-3 py-2 text-sm font-normal outline-none focus:border-brand-secondary focus:ring-2 focus:ring-brand-sky/30"
-                            placeholder="Add any useful payment details"
-                          />
-                        </label>
-                      </>
-                    )}
                     <button type="submit" disabled={isSubmitting} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand-primary px-5 text-sm font-semibold text-white transition-colors hover:bg-brand-secondary disabled:cursor-wait disabled:opacity-60">
                       <FiArrowRight aria-hidden="true" className="size-4" />
-                      {isSubmitting ? "Submitting..." : isFree ? "Enroll for free" : "Submit payment for review"}
+                      {isSubmitting ? "Enrolling..." : "Enroll for free"}
                     </button>
-                    <p className="text-xs leading-5 text-slate-500">
-                      {isFree ? "Free enrollment gives immediate access." : "Course access opens after manual payment approval."}
-                    </p>
+                    <p className="text-xs leading-5 text-slate-500">Free enrollment gives immediate access.</p>
                   </>
                 )}
               </form>
             ) : (
-              <Link to={enrollmentLink} className="mt-7 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-brand-primary px-5 text-sm font-semibold text-white transition-colors hover:bg-brand-secondary">
-                <FiLock aria-hidden="true" className="size-4" /> Contact to enroll
-              </Link>
+              <div className="mt-6 space-y-3">
+                {!user ? (
+                  <button
+                    type="button"
+                    onClick={() => navigate("/signin", { state: { from: `/courses/${slug}` } })}
+                    className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand-primary px-5 text-sm font-semibold text-white transition-colors hover:bg-brand-secondary"
+                  >
+                    Sign in to purchase <FiArrowRight aria-hidden="true" className="size-4" />
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={handleStripeCheckout}
+                    disabled={isSubmitting}
+                    className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand-primary px-5 text-sm font-semibold text-white transition-colors hover:bg-brand-secondary disabled:cursor-wait disabled:opacity-60"
+                  >
+                    <FiArrowRight aria-hidden="true" className="size-4" />
+                    {isSubmitting ? "Opening secure checkout..." : "Pay securely with Stripe"}
+                  </button>
+                )}
+                <p className="text-xs leading-5 text-slate-500">
+                  Card and other available payment methods are collected securely by Stripe.
+                </p>
+                {user && canRequestPaidEnrollment && (
+                  <details className="rounded-xl border border-brand-primary/10 px-4 py-3">
+                    <summary className="cursor-pointer text-sm font-semibold text-brand-primary">
+                      Pay manually instead
+                    </summary>
+                    <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-slate-600">{course.paymentInstructions}</p>
+                    <form onSubmit={handleEnrollment} className="mt-4 space-y-3">
+                      <label className="block text-xs font-semibold text-brand-primary" htmlFor="payment-reference">
+                        Payment reference
+                        <input
+                          id="payment-reference"
+                          value={paymentReference}
+                          onChange={(event) => setPaymentReference(event.target.value)}
+                          required
+                          maxLength={120}
+                          className="mt-1 min-h-10 w-full rounded-lg border border-brand-primary/15 bg-white px-3 text-sm font-normal outline-none focus:border-brand-secondary focus:ring-2 focus:ring-brand-sky/30"
+                          placeholder="Reference or transaction ID"
+                        />
+                      </label>
+                      <label className="block text-xs font-semibold text-brand-primary" htmlFor="payment-note">
+                        Note (optional)
+                        <textarea
+                          id="payment-note"
+                          value={paymentNote}
+                          onChange={(event) => setPaymentNote(event.target.value)}
+                          maxLength={500}
+                          rows={2}
+                          className="mt-1 w-full rounded-lg border border-brand-primary/15 bg-white px-3 py-2 text-sm font-normal outline-none focus:border-brand-secondary focus:ring-2 focus:ring-brand-sky/30"
+                          placeholder="Add any useful payment details"
+                        />
+                      </label>
+                      <button type="submit" disabled={isSubmitting} className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-brand-primary/15 px-4 text-sm font-semibold text-brand-primary hover:bg-brand-sky/15 disabled:cursor-wait disabled:opacity-60">
+                        {isSubmitting ? "Submitting..." : "Submit manual payment for review"}
+                      </button>
+                    </form>
+                  </details>
+                )}
+                {!canRequestPaidEnrollment && (
+                  <Link to={enrollmentLink} className="text-sm font-semibold text-brand-primary underline underline-offset-4 hover:text-brand-secondary">
+                    Ask a question about this course
+                  </Link>
+                )}
+              </div>
             )}
           </aside>
         </section>
