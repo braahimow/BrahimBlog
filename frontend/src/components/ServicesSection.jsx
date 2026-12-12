@@ -6,7 +6,7 @@ const ServicesSection = () => (
   <section
     id="services"
     aria-labelledby="services-heading"
-    className="mt-16 border-t border-brand-primary/10 pt-10 sm:mt-20 sm:pt-14"
+    className="mt-16 scroll-mt-28 border-t border-brand-primary/10 pt-10 sm:mt-20 sm:pt-14"
   >
     <div className="grid gap-5 md:grid-cols-[0.9fr_1.1fr] md:items-end md:gap-12">
       <div>
