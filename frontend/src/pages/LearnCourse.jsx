@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react"
 import { Link, Navigate, useParams } from "react-router-dom"
 import { useSelector } from "react-redux"
-import { FiArrowLeft, FiAward, FiCheck, FiClock, FiRefreshCw } from "react-icons/fi"
+import { FiArrowLeft, FiAward, FiCheck, FiClock, FiExternalLink, FiRefreshCw } from "react-icons/fi"
 import { selectCurrentUser } from "../redux/UserSlice"
+import { getLessonVideoSource } from "../utils/courseVideo"
 
 const LearnCourse = () => {
   const { slug } = useParams()
@@ -193,6 +194,7 @@ const LearnCourse = () => {
                 <div className="mt-5 space-y-4">
                   {lessons.map((lesson, index) => {
                     const isCompleted = completedLessons.has(lesson._id)
+                    const videoSource = lesson.videoUrl ? getLessonVideoSource(lesson.videoUrl) : null
                     return (
                       <article key={lesson._id} className="rounded-2xl border border-brand-primary/10 bg-white/85 p-5 sm:p-6">
                         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
@@ -212,9 +214,38 @@ const LearnCourse = () => {
                           )}
                         </div>
                         {lesson.videoUrl && (
-                          <a href={lesson.videoUrl} target="_blank" rel="noreferrer" className="mt-4 inline-flex text-sm font-semibold text-brand-primary underline underline-offset-4 hover:text-brand-secondary">
-                            Open lesson video
-                          </a>
+                          videoSource?.type === "embed" ? (
+                            <div className="mt-4 aspect-video overflow-hidden rounded-xl bg-black">
+                              <iframe
+                                src={videoSource.src}
+                                title={`${lesson.title} video`}
+                                loading="lazy"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                allowFullScreen
+                                referrerPolicy="strict-origin-when-cross-origin"
+                                className="size-full"
+                              />
+                            </div>
+                          ) : videoSource?.type === "file" ? (
+                            <video
+                              controls
+                              playsInline
+                              preload="metadata"
+                              className="mt-4 aspect-video w-full rounded-xl bg-black object-contain"
+                            >
+                              <source src={videoSource.src} />
+                              Your browser does not support this video format.
+                            </video>
+                          ) : (
+                            <a
+                              href={lesson.videoUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-brand-primary underline underline-offset-4 hover:text-brand-secondary"
+                            >
+                              <FiExternalLink aria-hidden="true" className="size-4" /> Open lesson video
+                            </a>
+                          )
                         )}
                         <div className="course-lesson-content mt-4 whitespace-pre-wrap text-sm leading-7 text-slate-700">
                           {lesson.content}

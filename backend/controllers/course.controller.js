@@ -1,7 +1,9 @@
 import { randomUUID } from "node:crypto"
 import mongoose from "mongoose"
+import { v2 as cloudinary } from "cloudinary"
 import Course from "../models/course.model.js"
 import Enrollment from "../models/enrollment.model.js"
+import { deleteCloudinaryImage } from "../utils/cloudinaryImage.js"
 import { canPermission } from "../utils/permissions.js"
 
 const COURSE_FIELDS = [
@@ -110,6 +112,24 @@ const validateHttpUrl = (value, fieldName) => {
   return null
 }
 
+const validateCourseThumbnail = (value) => {
+  if (!value) return null
+  if (typeof value !== "string") return "thumbnailUrl must be an image URL or uploaded image"
+
+  const uploadedImage = /^data:image\/(jpeg|png|webp|gif);base64,([A-Za-z0-9+/]+={0,2})$/i.exec(value)
+  if (uploadedImage) {
+    if (Buffer.byteLength(uploadedImage[2], "base64") > 6 * 1024 * 1024) {
+      return "Course thumbnail uploads must be 6 MB or smaller"
+    }
+    return null
+  }
+  if (value.startsWith("data:image/")) {
+    return "Upload a JPG, PNG, WebP, or GIF image"
+  }
+
+  return validateHttpUrl(value, "thumbnailUrl")
+}
+
 const validateCourseInput = (input, { partial = false, importMode = false } = {}) => {
   if (!isPlainObject(input)) return { error: "Course must be an object" }
   const unknownFields = Object.keys(input).filter((key) => !COURSE_FIELDS.includes(key))
@@ -149,10 +169,8 @@ const validateCourseInput = (input, { partial = false, importMode = false } = {}
       return { error: `${field} must be true or false` }
     }
   }
-  for (const field of ["thumbnailUrl"]) {
-    const error = validateHttpUrl(value[field], field)
-    if (error) return { error }
-  }
+  const thumbnailError = validateCourseThumbnail(value.thumbnailUrl)
+  if (thumbnailError) return { error: thumbnailError }
   if (value.lessons !== undefined) {
     if (!Array.isArray(value.lessons)) return { error: "lessons must be an array" }
     value.lessons = value.lessons.map((lesson, index) => {
@@ -528,10 +546,20 @@ export const createAdminCourse = async (req, res) => {
   if (validated.value.isPublished === true && !canPermission(req.user, "courses", "publish")) {
     return res.status(403).json({ error: "Publishing permission is required" })
   }
+  let uploadedThumbnailUrl = ""
   try {
+    if (validated.value.thumbnailUrl?.startsWith("data:image/")) {
+      const upload = await cloudinary.uploader.upload(validated.value.thumbnailUrl, {
+        folder: "course-thumbnails",
+        resource_type: "image",
+      })
+      validated.value.thumbnailUrl = upload.secure_url
+      uploadedThumbnailUrl = upload.secure_url
+    }
     const course = await Course.create(validated.value)
     return res.status(201).json(course)
   } catch (error) {
+    if (uploadedThumbnailUrl) await deleteCloudinaryImage(uploadedThumbnailUrl)
     return respondToError(res, error, "Unable to create course")
   }
 }
@@ -541,19 +569,33 @@ export const updateAdminCourse = async (req, res) => {
   const validated = validateCourseInput(req.body, { partial: true })
   if (validated.error) return res.status(400).json({ error: validated.error })
   if (!Object.keys(validated.value).length) return res.status(400).json({ error: "Provide at least one course field to update" })
+  let uploadedThumbnailUrl = ""
   try {
     const course = await Course.findById(req.params.courseId)
     if (!course) return res.status(404).json({ error: "Course not found" })
+    const previousThumbnailUrl = course.thumbnailUrl
     const changedPriceOrDuration = ["priceUsd", "duration"].some((field) => (
       validated.value[field] !== undefined && validated.value[field] !== course[field]
     ))
+    if (validated.value.thumbnailUrl?.startsWith("data:image/")) {
+      const upload = await cloudinary.uploader.upload(validated.value.thumbnailUrl, {
+        folder: "course-thumbnails",
+        resource_type: "image",
+      })
+      validated.value.thumbnailUrl = upload.secure_url
+      uploadedThumbnailUrl = upload.secure_url
+    }
     for (const [field, value] of Object.entries(validated.value)) course.set(field, value)
     if (changedPriceOrDuration && validated.value.pricingConfirmed !== true) {
       course.pricingConfirmed = false
     }
     await course.save()
+    if (Object.hasOwn(validated.value, "thumbnailUrl") && previousThumbnailUrl !== course.thumbnailUrl) {
+      await deleteCloudinaryImage(previousThumbnailUrl)
+    }
     return res.status(200).json(course)
   } catch (error) {
+    if (uploadedThumbnailUrl) await deleteCloudinaryImage(uploadedThumbnailUrl)
     return respondToError(res, error, "Unable to update course")
   }
 }
@@ -593,6 +635,7 @@ export const deleteAdminCourse = async (req, res) => {
       })
     }
     await course.deleteOne()
+    await deleteCloudinaryImage(course.thumbnailUrl)
     return res.status(200).json({ message: "Course deleted" })
   } catch (error) {
     return respondToError(res, error, "Unable to delete course")

@@ -5,6 +5,7 @@ import { FiArrowUpRight, FiRefreshCw, FiSearch, FiX } from "react-icons/fi"
 import CourseCard from "../components/CourseCard"
 import { courseCategories, courses as localCourses, decorateCourse } from "../data/courses"
 import { selectCurrentUser } from "../redux/UserSlice"
+import { hasPermission } from "../utils/permissions"
 
 const Courses = () => {
   const user = useSelector(selectCurrentUser)
@@ -113,7 +114,7 @@ const Courses = () => {
                 Explore courses
               </h2>
             </div>
-            {user?.role === "admin" && (
+            {hasPermission(user, "roles", "manage") && (
               <Link to="/admin/courses" className="inline-flex min-h-10 items-center gap-2 self-start text-sm font-semibold text-brand-primary hover:text-brand-secondary lg:self-auto">
                 Manage courses <FiArrowUpRight aria-hidden="true" className="size-4" />
               </Link>

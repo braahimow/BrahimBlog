@@ -22,6 +22,7 @@ const Profile = lazy(() => import("./pages/Profile"))
 const Team = lazy(() => import("./pages/Dashboard/Team"))
 const AdminPosts = lazy(() => import("./pages/Dashboard/Posts"))
 const AdminCourses = lazy(() => import("./pages/Dashboard/Courses"))
+const AdminServices = lazy(() => import("./pages/Dashboard/Services"))
 const MyCourses = lazy(() => import("./pages/MyCourses"))
 const LearnCourse = lazy(() => import("./pages/LearnCourse"))
 const AcceptInvitation = lazy(() => import("./pages/AcceptInvitation"))
@@ -76,9 +77,19 @@ const App = () => {
           <Route
             path="/admin/courses"
             element={(
-              <AdminRoute>
+              <AdminRoute resource="roles" action="manage">
                 <Suspense fallback={<main className="px-4 py-10 text-sm text-slate-500">Loading course administration...</main>}>
                   <AdminCourses />
+                </Suspense>
+              </AdminRoute>
+            )}
+          />
+          <Route
+            path="/admin/services"
+            element={(
+              <AdminRoute resource="roles" action="manage">
+                <Suspense fallback={<main className="px-4 py-10 text-sm text-slate-500">Loading service administration...</main>}>
+                  <AdminServices />
                 </Suspense>
               </AdminRoute>
             )}

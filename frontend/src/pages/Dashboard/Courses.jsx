@@ -14,10 +14,23 @@ const requestJson = async (url, options = {}) => {
       ...options.headers,
     },
   })
-  const result = await response.json()
+  const responseText = await response.text()
+  let result = {}
+
+  if (responseText) {
+    try {
+      result = JSON.parse(responseText)
+    } catch {
+      if (!response.ok) throw new Error(`Request failed with status ${response.status}.`)
+      throw new Error("The server returned an invalid response.")
+    }
+  }
 
   if (!response.ok) {
-    throw new Error(result.error || "The request could not be completed.")
+    const message = result && typeof result === "object" && typeof result.error === "string"
+      ? result.error
+      : `Request failed with status ${response.status}.`
+    throw new Error(message)
   }
 
   return result
@@ -133,7 +146,7 @@ const Courses = () => {
           }),
         }),
       })
-      setNotice(imported.message || `Added missing catalog courses as drafts. Confirm sample prices and durations, add payment instructions and lessons, then publish each course.`)
+      setNotice(`${imported.message || "Added missing catalog courses as drafts."} Edit each draft to set its real price and duration, add lessons and video links, then publish it.`)
       setReloadKey((key) => key + 1)
     } catch (requestError) {
       setError(requestError.message || "The course catalog could not be imported.")

@@ -26,9 +26,15 @@ import {
   updateAdminCourse,
   updateAdminEnrollmentStatus,
 } from "../controllers/course.controller.js"
+import {
+  createAdminService,
+  deleteAdminService,
+  getAdminServices,
+  importAdminServices,
+  updateAdminService,
+} from "../controllers/service.controller.js"
 import { protectRoute } from "../middlewares/protectRoute.js"
 import {
-  requireCourseUpdatePermission,
   requireOwner,
   requirePermission,
 } from "../middlewares/requirePermission.js"
@@ -54,12 +60,17 @@ router.delete("/users/:userId", requireOwner, removeTeamMember)
 router.get("/posts", requirePermission("blogs", "read"), getAdminPosts)
 router.get("/posts/:postId", requirePermission("blogs", "read"), getAdminPostById)
 router.patch("/posts/:postId/status", requirePermission("blogs", "publish"), setPostPublished)
-router.get("/courses", requirePermission("courses", "read"), getAdminCourses)
-router.post("/courses", requirePermission("courses", "create"), createAdminCourse)
-router.post("/courses/import", requirePermission("courses", "create"), importAdminCourses)
-router.patch("/courses/:courseId", requireCourseUpdatePermission, updateAdminCourse)
-router.delete("/courses/:courseId", requirePermission("courses", "delete"), deleteAdminCourse)
-router.get("/course-enrollments", requirePermission("payments", "read"), getAdminCourseEnrollments)
-router.patch("/course-enrollments/:enrollmentId/status", requirePermission("payments", "manage"), updateAdminEnrollmentStatus)
+router.get("/courses", requireOwner, getAdminCourses)
+router.post("/courses", requireOwner, createAdminCourse)
+router.post("/courses/import", requireOwner, importAdminCourses)
+router.patch("/courses/:courseId", requireOwner, updateAdminCourse)
+router.delete("/courses/:courseId", requireOwner, deleteAdminCourse)
+router.get("/course-enrollments", requireOwner, getAdminCourseEnrollments)
+router.patch("/course-enrollments/:enrollmentId/status", requireOwner, updateAdminEnrollmentStatus)
+router.get("/services", requireOwner, getAdminServices)
+router.post("/services", requireOwner, createAdminService)
+router.post("/services/import", requireOwner, importAdminServices)
+router.patch("/services/:serviceId", requireOwner, updateAdminService)
+router.delete("/services/:serviceId", requireOwner, deleteAdminService)
 
 export default router

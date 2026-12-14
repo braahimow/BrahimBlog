@@ -17,10 +17,7 @@ const Navbar = () => {
   const user = useSelector(selectCurrentUser)
   const actionTo = user ? "/dashboard" : "/signup"
   const actionLabel = user ? "Dashboard" : "Join the community"
-  const navLinks = [
-    ...links,
-    ...(user ? [{ label: "My courses", to: "/my-courses" }] : []),
-  ]
+  const navLinks = links
 
   const closeMenu = () => setMenuOpen(false)
   const toggleTheme = () => {

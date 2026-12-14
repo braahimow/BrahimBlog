@@ -1,9 +1,37 @@
-import { useState } from "react"
-import { FiPlus, FiTrash2 } from "react-icons/fi"
+import { useRef, useState } from "react"
+import { FiImage, FiPlus, FiTrash2, FiUpload, FiX } from "react-icons/fi"
 
 const emptyLesson = () => ({ title: "", content: "", videoUrl: "" })
 const emptyQuestion = () => ({ prompt: "", options: ["", ""], correctOptionIndex: 0 })
 const emptyQuiz = () => ({ title: "Course quiz", questions: [emptyQuestion()] })
+const slugify = (value) => value.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")
+const MAX_THUMBNAIL_SIZE = 6 * 1024 * 1024
+
+const getThumbnailUrl = (value) => {
+  if (!value) return ""
+
+  try {
+    const url = new URL(value)
+    const host = url.hostname.toLowerCase()
+    let videoId = ""
+
+    if (host === "youtu.be" || host === "www.youtu.be") {
+      videoId = url.pathname.split("/").filter(Boolean)[0] || ""
+    } else if (["youtube.com", "www.youtube.com", "m.youtube.com"].includes(host)) {
+      const segments = url.pathname.split("/").filter(Boolean)
+      if (url.pathname === "/watch") videoId = url.searchParams.get("v") || ""
+      else if (["embed", "shorts", "live"].includes(segments[0])) videoId = segments[1] || ""
+    }
+
+    if (/^[\w-]{11}$/.test(videoId)) {
+      return `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`
+    }
+  } catch {
+    return value
+  }
+
+  return value
+}
 
 const initialCourse = (course) => ({
   title: course?.title || "",
@@ -37,6 +65,11 @@ const initialCourse = (course) => ({
 const CourseEditor = ({ course, onSave, onCancel, isSaving }) => {
   const [form, setForm] = useState(() => initialCourse(course))
   const [formError, setFormError] = useState("")
+  const [slugEdited, setSlugEdited] = useState(Boolean(course?.slug))
+  const [thumbnailUpload, setThumbnailUpload] = useState("")
+  const [thumbnailName, setThumbnailName] = useState("")
+  const [thumbnailPreviewError, setThumbnailPreviewError] = useState("")
+  const thumbnailInputRef = useRef(null)
 
   const updateField = (field, value) =>
     setForm((current) => ({
@@ -96,9 +129,60 @@ const CourseEditor = ({ course, onSave, onCancel, isSaving }) => {
         }),
     }))
 
+  const handleThumbnailFileChange = (event) => {
+    const file = event.target.files?.[0]
+    if (!file) return
+
+    if (!["image/jpeg", "image/png", "image/webp", "image/gif"].includes(file.type)) {
+      setFormError("Choose a JPG, PNG, WebP, or GIF image.")
+      event.target.value = ""
+      return
+    }
+
+    if (file.size > MAX_THUMBNAIL_SIZE) {
+      setFormError("Choose an image smaller than 6 MB.")
+      event.target.value = ""
+      return
+    }
+
+    const reader = new FileReader()
+    reader.onload = () => {
+      if (typeof reader.result !== "string") {
+        setFormError("The image could not be opened. Try another file.")
+        return
+      }
+      setThumbnailUpload(reader.result)
+      setThumbnailName(file.name)
+      setThumbnailPreviewError("")
+      setFormError("")
+    }
+    reader.onerror = () => setFormError("The image could not be opened. Try another file.")
+    reader.readAsDataURL(file)
+  }
+
+  const removeThumbnail = () => {
+    setThumbnailUpload("")
+    setThumbnailName("")
+    setThumbnailPreviewError("")
+    updateField("thumbnailUrl", "")
+    if (thumbnailInputRef.current) thumbnailInputRef.current.value = ""
+  }
+
   const handleSubmit = (event) => {
     event.preventDefault()
     setFormError("")
+    const slug = slugify(form.slug || form.title)
+
+    if (!slug) {
+      setFormError("Enter a course title using English letters or numbers so a URL slug can be created.")
+      return
+    }
+
+    if (form.isPublished && Number(form.priceUsd) > 0 && !form.pricingConfirmed) {
+      setFormError("Confirm the course price and duration before publishing a paid course.")
+      return
+    }
+
     const lessons = form.lessons.filter((lesson) => lesson.title.trim() || lesson.content.trim() || lesson.videoUrl.trim())
     const quizzes = form.quizzes
       .map((quiz) => ({
@@ -116,7 +200,8 @@ const CourseEditor = ({ course, onSave, onCancel, isSaving }) => {
 
     onSave({
       ...form,
-      slug: form.slug.trim(),
+      slug,
+      thumbnailUrl: thumbnailUpload || getThumbnailUrl(form.thumbnailUrl.trim()),
       lessons,
       quizzes,
       priceUsd: Number(form.priceUsd),
@@ -151,11 +236,35 @@ const CourseEditor = ({ course, onSave, onCancel, isSaving }) => {
       <div className="grid gap-4 sm:grid-cols-2">
         <label className={labelClass}>
           Course title
-          <input className={fieldClass} value={form.title} required maxLength={120} onChange={(event) => updateField("title", event.target.value)} />
+          <input
+            className={fieldClass}
+            value={form.title}
+            required
+            maxLength={120}
+            onChange={(event) => {
+              const title = event.target.value
+              setForm((current) => ({
+                ...current,
+                title,
+                ...(!slugEdited ? { slug: slugify(title) } : {}),
+              }))
+            }}
+          />
         </label>
         <label className={labelClass}>
           URL slug
-          <input className={fieldClass} value={form.slug} required maxLength={140} onChange={(event) => updateField("slug", event.target.value)} placeholder="python-for-beginners" />
+          <input
+            className={fieldClass}
+            value={form.slug}
+            maxLength={140}
+            onChange={(event) => {
+              setSlugEdited(true)
+              updateField("slug", event.target.value)
+            }}
+            onBlur={() => updateField("slug", slugify(form.slug) || slugify(form.title))}
+            placeholder="Generated from the course title"
+          />
+          <span className="mt-1 block text-xs font-normal text-slate-500">Generated from the title; edit it if you want a custom course URL.</span>
         </label>
         <label className={labelClass}>
           Category
@@ -177,10 +286,68 @@ const CourseEditor = ({ course, onSave, onCancel, isSaving }) => {
           Price (USD)
           <input className={fieldClass} type="number" min="0" step="0.01" value={form.priceUsd} onChange={(event) => updateField("priceUsd", event.target.value)} />
         </label>
-        <label className={`${labelClass} sm:col-span-2`}>
-          Thumbnail URL (optional)
-          <input className={fieldClass} type="url" value={form.thumbnailUrl} onChange={(event) => updateField("thumbnailUrl", event.target.value)} placeholder="https://..." />
-        </label>
+        <div className="sm:col-span-2">
+          <label className={labelClass} htmlFor="course-thumbnail-url">
+            <FiImage aria-hidden="true" className="mr-1 inline size-4" /> Course thumbnail (optional)
+          </label>
+          <input
+            id="course-thumbnail-url"
+            className={fieldClass}
+            type="url"
+            value={form.thumbnailUrl}
+            onChange={(event) => {
+              updateField("thumbnailUrl", event.target.value)
+              setThumbnailUpload("")
+              setThumbnailName("")
+              setThumbnailPreviewError("")
+              if (thumbnailInputRef.current) thumbnailInputRef.current.value = ""
+            }}
+            placeholder="Paste a direct image URL or YouTube video URL"
+          />
+          <p className="mt-1 text-xs text-slate-500">
+            YouTube video links are converted to their thumbnails. Or upload a JPG, PNG, WebP, or GIF (up to 6 MB); the uploaded file takes priority.
+          </p>
+          <label htmlFor="course-thumbnail-file" className="mt-3 inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-lg border border-brand-primary/15 px-3 text-sm font-semibold text-brand-primary hover:bg-brand-sky/15">
+            <FiUpload aria-hidden="true" className="size-4" /> Choose image file
+          </label>
+          <input
+            ref={thumbnailInputRef}
+            id="course-thumbnail-file"
+            type="file"
+            accept="image/png,image/jpeg,image/webp,image/gif"
+            onChange={handleThumbnailFileChange}
+            className="sr-only"
+          />
+          {(thumbnailUpload || form.thumbnailUrl) && (
+            <div className="mt-3 flex items-start gap-3 rounded-xl border border-brand-primary/10 bg-white p-3">
+              {!thumbnailPreviewError && (
+                <img
+                  src={thumbnailUpload || getThumbnailUrl(form.thumbnailUrl)}
+                  alt="Course thumbnail preview"
+                  className="size-20 rounded-lg object-cover"
+                  onError={() => setThumbnailPreviewError("This thumbnail URL could not be previewed. Use a direct image URL or a YouTube video link.")}
+                />
+              )}
+              <div className="min-w-0 flex-1 pt-1">
+                <p className="truncate text-sm font-medium text-brand-primary">
+                  {thumbnailUpload ? thumbnailName : "Thumbnail preview"}
+                </p>
+                {thumbnailPreviewError
+                  ? <p role="alert" className="mt-1 text-xs text-red-700">{thumbnailPreviewError}</p>
+                  : <p className="mt-1 text-xs text-slate-500">This image will appear on the course card.</p>}
+              </div>
+              <button
+                type="button"
+                onClick={removeThumbnail}
+                aria-label="Remove course thumbnail"
+                title="Remove course thumbnail"
+                className="flex size-9 shrink-0 items-center justify-center rounded-lg text-slate-500 hover:bg-red-50 hover:text-red-700"
+              >
+                <FiX aria-hidden="true" className="size-4" />
+              </button>
+            </div>
+          )}
+        </div>
         <label className={`${labelClass} sm:col-span-2`}>
           Course description
           <textarea className={fieldClass} rows={3} value={form.description} required maxLength={1200} onChange={(event) => updateField("description", event.target.value)} />
@@ -232,9 +399,12 @@ const CourseEditor = ({ course, onSave, onCancel, isSaving }) => {
                 <textarea className={fieldClass} rows={5} value={lesson.content} required maxLength={20000} onChange={(event) => updateLesson(index, "content", event.target.value)} placeholder="Write the lesson content here." />
               </label>
               <label className={`${labelClass} mt-3`}>
-                Video URL (optional)
-                <input className={fieldClass} type="url" value={lesson.videoUrl} onChange={(event) => updateLesson(index, "videoUrl", event.target.value)} placeholder="https://..." />
+                Lesson video URL (optional)
+                <input className={fieldClass} type="url" value={lesson.videoUrl} onChange={(event) => updateLesson(index, "videoUrl", event.target.value)} placeholder="Paste a YouTube, Vimeo, or direct video link" />
               </label>
+              <p className="mt-1 text-xs text-slate-500">
+                YouTube and Vimeo videos play in the lesson. Direct MP4, WebM, or OGG links use the built-in player.
+              </p>
             </fieldset>
           ))}
         </div>

@@ -5,6 +5,7 @@ import adminRouter from './routes/admin.route.js'
 import connectMongoDB from "./db/connectDB.js";
 import postRouter from "./routes/post.route.js";
 import courseRouter from "./routes/course.route.js";
+import serviceRouter from "./routes/service.route.js";
 import paymentRouter from "./routes/payment.route.js";
 import { handleStripeWebhook } from "./controllers/payment.controller.js";
 import cookieParser from "cookie-parser";
@@ -28,6 +29,7 @@ app.use(cookieParser())
 app.use("/api/auth", authRouter)
 app.use("/api/posts", postRouter)
 app.use("/api/courses", courseRouter)
+app.use("/api/services", serviceRouter)
 app.use("/api/payments", paymentRouter)
 app.use("/api/admin", adminRouter)
 

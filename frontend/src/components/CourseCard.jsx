@@ -1,8 +1,10 @@
+import { useState } from "react"
 import { Link } from "react-router-dom"
 import { FiArrowUpRight, FiClock } from "react-icons/fi"
 
 const CourseCard = ({ course }) => {
   const CategoryIcon = course.categoryIcon
+  const [failedThumbnailUrl, setFailedThumbnailUrl] = useState("")
 
   return (
     <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-brand-primary/10 bg-white/90 shadow-[0_12px_35px_-28px_rgba(8,98,136,0.5)] transition duration-300 hover:-translate-y-1 hover:border-brand-secondary/40 hover:shadow-[0_22px_48px_-30px_rgba(8,98,136,0.45)] motion-reduce:transform-none motion-reduce:transition-none">
@@ -11,12 +13,13 @@ const CourseCard = ({ course }) => {
         aria-label={`View ${course.title} course`}
         className={`relative flex aspect-[16/9] items-center justify-between overflow-hidden p-5 sm:p-6 ${course.theme.background}`}
       >
-        {course.thumbnailUrl ? (
+        {course.thumbnailUrl && failedThumbnailUrl !== course.thumbnailUrl ? (
           <img
             src={course.thumbnailUrl}
             alt=""
             loading="lazy"
             className="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+            onError={() => setFailedThumbnailUrl(course.thumbnailUrl)}
           />
         ) : (
           <>

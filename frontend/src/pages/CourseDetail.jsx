@@ -5,6 +5,7 @@ import { FiArrowLeft, FiArrowRight, FiArrowUpRight, FiBookOpen, FiClock } from "
 import CourseCard from "../components/CourseCard"
 import { courses as localCourses, decorateCourse } from "../data/courses"
 import { selectCurrentUser } from "../redux/UserSlice"
+import { hasPermission } from "../utils/permissions"
 
 const CourseDetail = () => {
   const { slug } = useParams()
@@ -300,7 +301,7 @@ const CourseDetail = () => {
                 Check enrollment status <FiArrowRight aria-hidden="true" className="size-4" />
               </Link>
             ) : isPreview ? (
-              user?.role === "admin" && (
+              hasPermission(user, "roles", "manage") && (
                 <Link to="/admin/courses" className="mt-7 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-brand-primary px-5 text-sm font-semibold text-white hover:bg-brand-secondary">
                   Configure this course <FiArrowUpRight aria-hidden="true" className="size-4" />
                 </Link>

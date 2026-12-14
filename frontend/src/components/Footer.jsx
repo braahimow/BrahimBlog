@@ -5,8 +5,7 @@ import { services } from "../data/services"
 const Footer = () => {
   return (
     <footer
-      className="relative isolate mt-auto overflow-hidden bg-[#090909] px-4 pt-12 text-white sm:px-6 sm:pt-16"
-      style={{ backgroundColor: "#090909" }}
+      className="relative isolate mt-auto overflow-hidden bg-brand-primary px-4 pt-12 text-white sm:px-6 sm:pt-16 dark:bg-[#073b51]"
     >
       <span
         aria-hidden="true"
@@ -26,7 +25,7 @@ const Footer = () => {
                 Maal<span className="text-[#55c7a2]">mo</span>
               </span>
             </Link>
-            <p className="mt-4 text-sm leading-6 text-white/65">
+            <p className="mt-4 text-sm leading-6 text-white">
               We design, build, and grow digital experiences for ambitious
               businesses.
             </p>
@@ -36,14 +35,14 @@ const Footer = () => {
                 target="_blank"
                 rel="noreferrer"
                 aria-label="Contact Maalmo on WhatsApp"
-                className="flex size-10 items-center justify-center rounded-full border border-white/10 bg-white/[0.06] text-white/65 transition-colors hover:border-[#55c7a2]/50 hover:bg-[#55c7a2]/10 hover:text-[#55c7a2] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#55c7a2]"
+                className="flex size-10 items-center justify-center rounded-full border border-white/10 bg-white/[0.06] text-white transition-colors hover:border-[#55c7a2]/50 hover:bg-[#55c7a2]/10 hover:text-[#55c7a2] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#55c7a2]"
               >
                 <FiMessageCircle aria-hidden="true" className="size-4" />
               </a>
               <a
                 href="mailto:braahim@gmail.com"
                 aria-label="Email Maalmo"
-                className="flex size-10 items-center justify-center rounded-full border border-white/10 bg-white/[0.06] text-white/65 transition-colors hover:border-[#55c7a2]/50 hover:bg-[#55c7a2]/10 hover:text-[#55c7a2] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#55c7a2]"
+                className="flex size-10 items-center justify-center rounded-full border border-white/10 bg-white/[0.06] text-white transition-colors hover:border-[#55c7a2]/50 hover:bg-[#55c7a2]/10 hover:text-[#55c7a2] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#55c7a2]"
               >
                 <FiMail aria-hidden="true" className="size-4" />
               </a>
@@ -58,7 +57,7 @@ const Footer = () => {
                   <li key={slug}>
                     <Link
                       to={`/services/${slug}`}
-                      className="text-sm text-white/60 transition-colors hover:text-[#55c7a2]"
+                      className="text-sm text-white transition-colors hover:text-[#55c7a2]"
                     >
                       {title}
                     </Link>
@@ -71,27 +70,27 @@ const Footer = () => {
               <h2 className="text-sm font-semibold text-white">Company</h2>
               <ul className="mt-4 space-y-3">
                 <li>
-                  <Link to="/about" className="text-sm text-white/60 transition-colors hover:text-[#55c7a2]">
+                  <Link to="/about" className="text-sm text-white transition-colors hover:text-[#55c7a2]">
                     About us
                   </Link>
                 </li>
                 <li>
-                  <Link to="/blogs" className="text-sm text-white/60 transition-colors hover:text-[#55c7a2]">
+                  <Link to="/blogs" className="text-sm text-white transition-colors hover:text-[#55c7a2]">
                     Blog
                   </Link>
                 </li>
                 <li>
-                  <Link to="/courses" className="text-sm text-white/60 transition-colors hover:text-[#55c7a2]">
+                  <Link to="/courses" className="text-sm text-white transition-colors hover:text-[#55c7a2]">
                     Courses
                   </Link>
                 </li>
                 <li>
-                  <Link to="/contact" className="text-sm text-white/60 transition-colors hover:text-[#55c7a2]">
+                  <Link to="/contact" className="text-sm text-white transition-colors hover:text-[#55c7a2]">
                     Contact
                   </Link>
                 </li>
                 <li>
-                  <Link to="/signup" className="text-sm text-white/60 transition-colors hover:text-[#55c7a2]">
+                  <Link to="/signup" className="text-sm text-white transition-colors hover:text-[#55c7a2]">
                     Join the community
                   </Link>
                 </li>
@@ -102,7 +101,7 @@ const Footer = () => {
               <h2 className="text-sm font-semibold text-white">Get in touch</h2>
               <ul className="mt-4 space-y-3">
                 <li>
-                  <a href="mailto:braahim@gmail.com" className="text-sm text-white/60 transition-colors hover:text-[#55c7a2]">
+                  <a href="mailto:braahim@gmail.com" className="text-sm text-white transition-colors hover:text-[#55c7a2]">
                     Email us
                   </a>
                 </li>
@@ -111,7 +110,7 @@ const Footer = () => {
                     href="https://wa.me/252611434258"
                     target="_blank"
                     rel="noreferrer"
-                    className="text-sm text-white/60 transition-colors hover:text-[#55c7a2]"
+                    className="text-sm text-white transition-colors hover:text-[#55c7a2]"
                   >
                     WhatsApp
                   </a>
@@ -121,7 +120,7 @@ const Footer = () => {
           </div>
         </div>
 
-        <div className="flex flex-col gap-2 border-t border-white/10 py-5 text-xs text-white/55 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-2 border-t border-white/10 py-5 text-xs text-white sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} Maalmo. All rights reserved.</p>
           <p>Thoughtfully built for your next big idea.</p>
         </div>

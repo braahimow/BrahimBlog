@@ -35,13 +35,24 @@ customer's location.
 ## Prepare a course for sale
 
 Preview catalog prices and durations are sample estimates and cannot be purchased.
-In **Dashboard → Manage courses**, create or import a draft, set its real price and
-duration, confirm that pricing is accurate, add at least one lesson, and publish
-it. Manual payment instructions are optional when using Stripe.
+Sign in as the Owner and open **Dashboard → Manage courses**. Create or import a
+draft, set its real price and duration, confirm that pricing is accurate, add at
+least one lesson, and publish it. Add an optional video URL to any lesson:
+YouTube and Vimeo videos play inline, direct MP4/WebM/OGG links use the built-in
+player, and other supported links open separately. For the course thumbnail,
+paste a direct image URL or YouTube video link, or upload a local JPG, PNG, WebP,
+or GIF image up to 6 MB. Manual payment instructions are optional when using Stripe.
 
 After a successful Stripe payment, the webhook records the payment and approves
 the learner's enrollment. The success page also verifies the Checkout Session
 directly with Stripe, so it can confirm access if the webhook is delayed.
+
+## Manage website services
+
+Only the Owner can open **Dashboard → Manage services**. Import the current
+website services to manage the existing listings, or create a new service. Edit
+the listing fields, choose its display order, publish or unpublish it, and delete
+services that are no longer offered. Only published services appear publicly.
 
 ## Go live
 

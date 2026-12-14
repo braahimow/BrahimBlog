@@ -1,27 +1,76 @@
-import { useEffect } from "react"
+import { useEffect, useState } from "react"
 import { Link, Navigate, useParams } from "react-router-dom"
 import {
   FiArrowLeft,
   FiArrowRight,
   FiArrowUpRight,
   FiCheck,
+  FiMonitor,
 } from "react-icons/fi"
-import { services } from "../data/services"
+import { services as previewServices } from "../data/services"
 
 const ServiceDetail = () => {
   const { slug } = useParams()
-  const service = services.find((item) => item.slug === slug)
+  const [service, setService] = useState(null)
+  const [isLoading, setIsLoading] = useState(true)
+  const [error, setError] = useState("")
 
   useEffect(() => {
+    const controller = new AbortController()
+    const loadService = async () => {
+      setIsLoading(true)
+      setError("")
+      try {
+        const response = await fetch(`/api/services/${encodeURIComponent(slug)}`, {
+          signal: controller.signal,
+        })
+        const result = await response.json()
+
+        if (!response.ok) {
+          if (response.status === 404 && !result.catalogConfigured) {
+            setService(previewServices.find((item) => item.slug === slug) || null)
+            return
+          }
+          if (response.status === 404) {
+            setService(null)
+            return
+          }
+          throw new Error(result.error || "This service could not be loaded.")
+        }
+
+        if (!result.service && !result.catalogConfigured) {
+          setService(previewServices.find((item) => item.slug === slug) || null)
+          return
+        }
+        setService(result.service || null)
+      } catch (requestError) {
+        if (requestError.name !== "AbortError") {
+          setError(requestError.message || "This service could not be loaded.")
+          setService(previewServices.find((item) => item.slug === slug) || null)
+        }
+      } finally {
+        if (!controller.signal.aborted) setIsLoading(false)
+      }
+    }
+
     window.scrollTo(0, 0)
+    loadService()
+    return () => controller.abort()
   }, [slug])
 
+  if (isLoading) {
+    return (
+      <main className="px-4 py-10 sm:px-6">
+        <div className="mx-auto h-96 max-w-6xl animate-pulse rounded-3xl bg-brand-sky/15" aria-label="Loading service" />
+      </main>
+    )
+  }
   if (!service) {
     return <Navigate to="/#services" replace />
   }
 
   const {
-    number,
+    number: serviceNumber,
     category,
     title,
     description,
@@ -32,10 +81,16 @@ const ServiceDetail = () => {
     deliverables,
     outcome,
   } = service
+  const number = serviceNumber || String((service.order || 0) + 1).padStart(2, "0")
 
   return (
     <main className="px-4 pb-20 pt-9 sm:px-6 sm:pt-12">
       <div className="mx-auto max-w-6xl">
+        {error && (
+          <p role="status" className="mb-5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+            Showing the existing service information because managed services could not be loaded.
+          </p>
+        )}
         <Link
           to="/#services"
           className="inline-flex min-h-10 items-center gap-2 rounded-lg text-sm font-medium text-brand-primary transition-colors hover:text-brand-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary motion-reduce:transition-none"
@@ -68,15 +123,21 @@ const ServiceDetail = () => {
           </div>
 
           <figure className="relative overflow-hidden rounded-2xl border border-brand-primary/10 bg-white/80 shadow-[0_24px_60px_-38px_rgba(8,98,136,0.4)]">
-            <img
-              src={image}
-              alt={imageAlt}
-              className={`aspect-[4/3] w-full ${
-                imageFit === "contain"
-                  ? "bg-brand-sky/10 object-contain p-3 sm:p-5"
-                  : "object-cover"
-              }`}
-            />
+            {image ? (
+              <img
+                src={image}
+                alt={imageAlt}
+                className={`aspect-[4/3] w-full ${
+                  imageFit === "contain"
+                    ? "bg-brand-sky/10 object-contain p-3 sm:p-5"
+                    : "object-cover"
+                }`}
+              />
+            ) : (
+              <div className="flex aspect-[4/3] w-full items-center justify-center bg-brand-sky/20 text-brand-primary">
+                <FiMonitor aria-hidden="true" className="size-12" />
+              </div>
+            )}
             <figcaption className="flex items-center justify-between border-t border-brand-primary/10 px-4 py-3 text-xs font-medium text-slate-500 sm:px-5">
               <span>{category} at Maalmo</span>
               <span className="tabular-nums tracking-[0.16em] text-brand-secondary">
