@@ -9,7 +9,6 @@ import {
   FiEdit3,
   FiFeather,
   FiFolder,
-  FiMonitor,
   FiLogOut,
   FiRefreshCw,
   FiUser,
@@ -181,24 +180,6 @@ const Dashboard = () => {
             >
               <FiUsers aria-hidden="true" className="size-4 text-[#1d6b58]" />
               Team &amp; permissions
-            </Link>
-          )}
-          {canManageTeam && (
-            <Link
-              to="/admin/courses"
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[#d9e2dc] bg-white/70 px-3 text-sm font-semibold text-[#183f3b] transition-colors hover:border-[#1d6b58] hover:bg-[#e8f2eb]"
-            >
-              <FiMonitor aria-hidden="true" className="size-4 text-[#1d6b58]" />
-              Manage courses
-            </Link>
-          )}
-          {canManageTeam && (
-            <Link
-              to="/admin/services"
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[#d9e2dc] bg-white/70 px-3 text-sm font-semibold text-[#183f3b] transition-colors hover:border-[#1d6b58] hover:bg-[#e8f2eb]"
-            >
-              <FiMonitor aria-hidden="true" className="size-4 text-[#1d6b58]" />
-              Manage services
             </Link>
           )}
           <Link
