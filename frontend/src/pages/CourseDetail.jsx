@@ -115,7 +115,7 @@ const CourseDetail = () => {
   const handleEnrollment = async (event) => {
     event.preventDefault()
     if (!user) {
-      navigate("/signin", { state: { from: `/courses/${slug}` } })
+      navigate("/signin", { state: { returnTo: `/courses/${slug}` } })
       return
     }
     if (isPreview) return
@@ -148,7 +148,7 @@ const CourseDetail = () => {
 
   const handleStripeCheckout = async () => {
     if (!user) {
-      navigate("/signin", { state: { from: `/courses/${slug}` } })
+      navigate("/signin", { state: { returnTo: `/courses/${slug}` } })
       return
     }
 
@@ -307,27 +307,39 @@ const CourseDetail = () => {
                 </Link>
               )
             ) : isFree ? (
-              <form onSubmit={handleEnrollment} className="mt-6 space-y-3">
-                {!user ? (
-                  <button type="submit" className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand-primary px-5 text-sm font-semibold text-white transition-colors hover:bg-brand-secondary">
-                    Sign in to enroll <FiArrowRight aria-hidden="true" className="size-4" />
+              user ? (
+                <form onSubmit={handleEnrollment} className="mt-6 space-y-3">
+                  <button type="submit" disabled={isSubmitting} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand-primary px-5 text-sm font-semibold text-white transition-colors hover:bg-brand-secondary disabled:cursor-wait disabled:opacity-60">
+                    <FiArrowRight aria-hidden="true" className="size-4" />
+                    {isSubmitting ? "Enrolling..." : "Enroll for free"}
                   </button>
-                ) : (
-                  <>
-                    <button type="submit" disabled={isSubmitting} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand-primary px-5 text-sm font-semibold text-white transition-colors hover:bg-brand-secondary disabled:cursor-wait disabled:opacity-60">
-                      <FiArrowRight aria-hidden="true" className="size-4" />
-                      {isSubmitting ? "Enrolling..." : "Enroll for free"}
-                    </button>
-                    <p className="text-xs leading-5 text-slate-500">Free enrollment gives immediate access.</p>
-                  </>
-                )}
-              </form>
+                  <p className="text-xs leading-5 text-slate-500">Free enrollment gives immediate access.</p>
+                </form>
+              ) : (
+                <div className="mt-6 space-y-3">
+                  <Link
+                    to="/signup"
+                    state={{ returnTo: `/courses/${slug}` }}
+                    className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand-primary px-5 text-sm font-semibold text-white transition-colors hover:bg-brand-secondary"
+                  >
+                    Create a free account <FiArrowRight aria-hidden="true" className="size-4" />
+                  </Link>
+                  <Link
+                    to="/signin"
+                    state={{ returnTo: `/courses/${slug}` }}
+                    className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-brand-primary/15 px-5 text-sm font-semibold text-brand-primary transition-colors hover:bg-brand-sky/15"
+                  >
+                    Already have an account? Sign in
+                  </Link>
+                  <p className="text-xs leading-5 text-slate-500">No payment required. Create an account, then enroll to start learning.</p>
+                </div>
+              )
             ) : (
               <div className="mt-6 space-y-3">
                 {!user ? (
                   <button
                     type="button"
-                    onClick={() => navigate("/signin", { state: { from: `/courses/${slug}` } })}
+                    onClick={() => navigate("/signin", { state: { returnTo: `/courses/${slug}` } })}
                     className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand-primary px-5 text-sm font-semibold text-white transition-colors hover:bg-brand-secondary"
                   >
                     Sign in to purchase <FiArrowRight aria-hidden="true" className="size-4" />

@@ -397,6 +397,7 @@ const SignUp = () => {
             Already have an account?{" "}
             <Link
               to="/signin"
+              state={location.state}
               className="font-semibold text-brand-primary transition-colors hover:text-brand-secondary"
             >
               Sign in

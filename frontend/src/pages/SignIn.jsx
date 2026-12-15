@@ -293,6 +293,7 @@ const SignIn = () => {
             Don&apos;t have an account?{" "}
             <Link
               to="/signup"
+              state={location.state}
               className="font-semibold text-brand-primary transition-colors hover:text-brand-secondary"
             >
               Create one

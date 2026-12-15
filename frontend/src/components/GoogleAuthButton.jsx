@@ -1,12 +1,13 @@
 import { useState } from "react"
 import { useDispatch } from "react-redux"
-import { useNavigate } from "react-router-dom"
+import { useLocation, useNavigate } from "react-router-dom"
 import { FcGoogle } from "react-icons/fc"
 import { setAuthError, setAuthStatus, setUser } from "../redux/UserSlice"
 import { readAuthResponse } from "../utils/authResponse"
 
 const GoogleAuthButton = () => {
   const dispatch = useDispatch()
+  const location = useLocation()
   const navigate = useNavigate()
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState("")
@@ -31,7 +32,13 @@ const GoogleAuthButton = () => {
       )
 
       dispatch(setUser(result))
-      navigate("/dashboard")
+      const returnTo = location.state?.returnTo
+      navigate(
+        typeof returnTo === "string" && returnTo.startsWith("/") && !returnTo.startsWith("//")
+          ? returnTo
+          : "/dashboard",
+        { replace: true },
+      )
     } catch (requestError) {
       if (requestError.code === "auth/popup-closed-by-user") {
         dispatch(setAuthStatus("idle"))

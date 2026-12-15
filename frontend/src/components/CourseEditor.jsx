@@ -282,10 +282,11 @@ const CourseEditor = ({ course, onSave, onCancel, isSaving }) => {
           Duration
           <input className={fieldClass} value={form.duration} required maxLength={120} onChange={(event) => updateField("duration", event.target.value)} placeholder="4 weeks" />
         </label>
-        <label className={labelClass}>
-          Price (USD)
-          <input className={fieldClass} type="number" min="0" step="0.01" value={form.priceUsd} onChange={(event) => updateField("priceUsd", event.target.value)} />
-        </label>
+        <div>
+          <label className={labelClass} htmlFor="course-price">Price (USD)</label>
+          <input id="course-price" className={fieldClass} type="number" min="0" step="0.01" value={form.priceUsd} onChange={(event) => updateField("priceUsd", event.target.value)} />
+          <p className="mt-1 text-xs leading-5 text-slate-500">Set the price to 0 for free account registration with no payment.</p>
+        </div>
         <div className="sm:col-span-2">
           <label className={labelClass} htmlFor="course-thumbnail-url">
             <FiImage aria-hidden="true" className="mr-1 inline size-4" /> Course thumbnail (optional)
