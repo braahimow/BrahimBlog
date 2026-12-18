@@ -52,5 +52,3 @@ export const selectCurrentUser = (state) => state.user.currentUser
 export const selectAuthStatus = (state) => state.user.status
 export const selectAuthError = (state) => state.user.error
 export default userSlice.reducer
-
-
