@@ -8,7 +8,9 @@
     "start": "node backend/server.js",
     "dev": "nodemon backend/server.js",
     "make-owner": "node backend/scripts/setOwnerRole.js",
+    "schema:supabase": "node backend/scripts/applySupabaseSchema.js",
     "migrate:supabase": "node backend/scripts/migrateMongoToSupabase.js",
+    "migrate:supabase-auth": "node backend/scripts/migrateSupabaseAuth.js",
     "verify:supabase": "node backend/scripts/verifySupabaseMigration.js"
   },
   "keywords": [],

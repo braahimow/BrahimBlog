@@ -10,9 +10,11 @@ alter table quiz_questions enable row level security;
 alter table enrollments enable row level security;
 alter table services enable row level security;
 alter table service_catalog_settings enable row level security;
+alter table mongo_source_documents enable row level security;
 
 create or replace function auth_app_user_id()
-returns text language sql stable as $$
+returns text language sql stable security definer
+set search_path = public, pg_temp as $$
   select coalesce(
     (select mongo_id from app_users where auth_user_id = auth.uid()),
     ''
@@ -20,39 +22,80 @@ returns text language sql stable as $$
 $$;
 
 create or replace function auth_app_role()
-returns app_role language sql stable as $$
+returns app_role language sql stable security definer
+set search_path = public, pg_temp as $$
   select role from app_users where auth_user_id = auth.uid();
 $$;
 
-create policy "Published posts are public"
-  on posts for select
-  using (is_published = true);
-
-create policy "Published courses are public"
-  on courses for select
-  using (is_published = true);
-
-create policy "Published course lessons require approved enrollment"
-  on course_lessons for select
-  using (
-    exists (
-      select 1 from enrollments e
-      where e.course_mongo_id = course_lessons.course_mongo_id
-        and e.user_mongo_id = auth_app_user_id()
-        and e.status = 'approved'
-    )
+create or replace function has_approved_course_enrollment(course_id text)
+returns boolean language sql stable security definer
+set search_path = public, pg_temp as $$
+  select exists (
+    select 1
+    from enrollments
+    where course_mongo_id = course_id
+      and user_mongo_id = auth_app_user_id()
+      and status = 'approved'
   );
+$$;
 
-create policy "Users can read their own enrollments"
-  on enrollments for select
-  using (user_mongo_id = auth_app_user_id());
+do $$ begin
+  if not exists (
+    select 1 from pg_policy
+    where polname = 'Published posts are public'
+      and polrelid = 'public.posts'::regclass
+  ) then
+    execute 'create policy "Published posts are public" on public.posts for select using (is_published = true)';
+  end if;
+end $$;
 
-create policy "Users can read their own profile"
-  on app_users for select
-  using (mongo_id = auth_app_user_id());
+do $$ begin
+  if not exists (
+    select 1 from pg_policy
+    where polname = 'Published courses are public'
+      and polrelid = 'public.courses'::regclass
+  ) then
+    execute 'create policy "Published courses are public" on public.courses for select using (is_published = true)';
+  end if;
+end $$;
 
-create policy "Owners can manage team records"
-  on app_users for all
-  using (auth_app_role() = 'owner')
-  with check (auth_app_role() = 'owner');
+do $$ begin
+  if not exists (
+    select 1 from pg_policy
+    where polname = 'Published course lessons require approved enrollment'
+      and polrelid = 'public.course_lessons'::regclass
+  ) then
+    execute 'create policy "Published course lessons require approved enrollment" on public.course_lessons for select using (has_approved_course_enrollment(course_mongo_id))';
+  end if;
+end $$;
+
+do $$ begin
+  if not exists (
+    select 1 from pg_policy
+    where polname = 'Users can read their own enrollments'
+      and polrelid = 'public.enrollments'::regclass
+  ) then
+    execute 'create policy "Users can read their own enrollments" on public.enrollments for select using (user_mongo_id = auth_app_user_id())';
+  end if;
+end $$;
+
+do $$ begin
+  if not exists (
+    select 1 from pg_policy
+    where polname = 'Published services are public'
+      and polrelid = 'public.services'::regclass
+  ) then
+    execute 'create policy "Published services are public" on public.services for select using (is_published = true)';
+  end if;
+end $$;
+
+do $$ begin
+  if not exists (
+    select 1 from pg_policy
+    where polname = 'Service catalog settings are public'
+      and polrelid = 'public.service_catalog_settings'::regclass
+  ) then
+    execute 'create policy "Service catalog settings are public" on public.service_catalog_settings for select using (true)';
+  end if;
+end $$;
 

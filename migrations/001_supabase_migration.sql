@@ -1,11 +1,34 @@
 create extension if not exists pgcrypto;
 
-create type app_role as enum ('owner', 'editor', 'viewer');
-create type course_level as enum ('Beginner', 'Intermediate', 'Advanced');
-create type enrollment_status as enum ('pending', 'approved', 'rejected');
-create type payment_provider as enum ('free', 'manual', 'stripe');
-create type invitation_status as enum ('pending', 'accepted', 'revoked', 'expired');
-create type catalog_image_fit as enum ('cover', 'contain');
+do $$ begin
+  create type app_role as enum ('owner', 'editor', 'viewer');
+exception when duplicate_object then null;
+end $$;
+
+do $$ begin
+  create type course_level as enum ('Beginner', 'Intermediate', 'Advanced');
+exception when duplicate_object then null;
+end $$;
+
+do $$ begin
+  create type enrollment_status as enum ('pending', 'approved', 'rejected');
+exception when duplicate_object then null;
+end $$;
+
+do $$ begin
+  create type payment_provider as enum ('free', 'manual', 'stripe');
+exception when duplicate_object then null;
+end $$;
+
+do $$ begin
+  create type invitation_status as enum ('pending', 'accepted', 'revoked', 'expired');
+exception when duplicate_object then null;
+end $$;
+
+do $$ begin
+  create type catalog_image_fit as enum ('cover', 'contain');
+exception when duplicate_object then null;
+end $$;
 
 create table if not exists app_users (
   mongo_id text primary key,
@@ -31,8 +54,6 @@ create table if not exists role_policies (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
-
-alter table role_policies drop constraint if exists role_policies_role_check;
 
 create table if not exists team_invitations (
   mongo_id text primary key,
@@ -97,7 +118,7 @@ create table if not exists courses (
   category_slug text not null default '',
   level course_level not null,
   duration text not null,
-  price_usd numeric(12,2) not null default 0,
+  price_usd double precision not null default 0,
   thumbnail_url text not null default '',
   payment_instructions text not null default '',
   pricing_confirmed boolean not null default false,
@@ -151,7 +172,7 @@ create table if not exists enrollments (
   payment_note text not null default '',
   stripe_checkout_session_id text not null default '',
   stripe_payment_intent_id text not null default '',
-  amount_paid_usd numeric(12,2),
+  amount_paid_usd double precision,
   currency text not null default 'USD',
   completed_lesson_mongo_ids jsonb not null default '[]'::jsonb,
   quiz_attempts jsonb not null default '[]'::jsonb,
@@ -192,6 +213,14 @@ create index if not exists services_published_order_idx
 create table if not exists service_catalog_settings (
   mongo_id text primary key,
   is_managed boolean not null default false
+);
+
+create table if not exists mongo_source_documents (
+  collection_name text not null,
+  mongo_id text not null,
+  source_document jsonb not null,
+  migrated_at timestamptz not null default now(),
+  primary key (collection_name, mongo_id)
 );
 
 create or replace function set_updated_at()
