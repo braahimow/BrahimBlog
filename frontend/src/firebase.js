@@ -15,7 +15,6 @@ const getFirebaseConfig = () => {
   if (missingValues.length) {
     throw new Error(`Google sign-in is not configured. Missing ${missingValues.join(", ")}; add it to the root .env file.`)
   }
-
   return config
 }
 

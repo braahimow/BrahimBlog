@@ -8,7 +8,6 @@
   --color-brand-sky: #97d7ff;
   --color-brand-cream: #ffefc4;
 }
-
 :root {
   font-family: "Poppins", sans-serif;
   color: var(--color-brand-primary);
