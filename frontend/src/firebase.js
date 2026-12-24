@@ -18,7 +18,6 @@ const getFirebaseConfig = () => {
   return config
 }
 
-
 export const signInWithGoogle = async () => {
   const app = getApps().length ? getApp() : initializeApp(getFirebaseConfig())
   const auth = getAuth(app)
