@@ -319,12 +319,10 @@ a {
   background: #dcefe5;
   color: #123e43;
 }
-
 .rich-editor-button:focus-visible {
   outline: 2px solid #1d6b58;
   outline-offset: 2px;
 }
-
 .rich-editor-button:disabled {
   cursor: not-allowed;
   opacity: 0.35;
